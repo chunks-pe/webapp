@@ -76,6 +76,22 @@
       .stat strong .unit { font-size: .55em; font-weight: 600; color: #b9cbe9; margin-left: 2px; white-space: nowrap; }
       .stat > span { display: block; margin-top: 3px; font-size: 13px; color: #b9cbe9; }
 
+      /* ---------- Source ---------- */
+      .source-line {
+        margin: 12px 4px 0;
+        font-size: 13.5px;
+        color: var(--muted);
+        line-height: 1.55;
+        word-break: keep-all;
+      }
+      .source-line a {
+        color: var(--navy-2);
+        font-weight: 700;
+        text-decoration: none;
+      }
+      @media (prefers-color-scheme: dark) { .source-line a { color: var(--gold); } }
+      .source-line a:hover { text-decoration: underline; }
+
       /* ---------- Toolbar ---------- */
       .toolbar {
         position: sticky; top: 0; z-index: 20;
@@ -269,6 +285,8 @@
           <div class="stat"><strong>서울 37 · 경기 25</strong><span>시·도별 최다 (개교)</span></div>
         </div>
       </header>
+
+      <p class="source-line">출처: 베리타스알파 <a href="https://www.veritas-a.com/news/articleView.html?idxno=644022" target="_blank" rel="noopener">“[단독] 2027 서울대 수시최초 톱100”</a></p>
 
       <div class="toolbar">
         <div class="searchbox">
