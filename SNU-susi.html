@@ -28,6 +28,9 @@
         --sea: #dbe7f5;
         --land: #f7fafd;
         --land-line: #9db9dd;
+        --y25: #b7c8e2;
+        --y26: #4a7fc9;
+        --y27: #f2b705;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -45,6 +48,9 @@
           --sea: #0d1a30;
           --land: #1c2c4a;
           --land-line: #41608f;
+          --y25: #546f96;
+          --y26: #7aa5dd;
+          --y27: #f2b705;
         }
       }
       * { box-sizing: border-box; }
@@ -239,6 +245,15 @@
       .notes a { color: var(--navy-2); font-weight: 700; text-decoration: none; padding: 4px 0; }
       @media (prefers-color-scheme: dark) { .notes a { color: var(--gold); } }
       .notes a:hover { text-decoration: underline; }
+      .notes p, .notes li, .med p { text-align: justify; word-break: break-all; }
+      .med { margin-top: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+      .med h2 { margin: 0 0 10px; font-size: 16px; font-weight: 800; }
+      .med p { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+      .med p strong { color: var(--ink, inherit); }
+      .med .source { margin: 14px 0 0; font-size: 13.5px; color: var(--muted); }
+      .med a { color: var(--navy-2); font-weight: 700; text-decoration: none; padding: 4px 0; }
+      @media (prefers-color-scheme: dark) { .med a { color: var(--gold); } }
+      .med a:hover { text-decoration: underline; }
 
       /* ---------- Map overlay ---------- */
       .stats { cursor: pointer; border-radius: 16px; }
@@ -419,6 +434,223 @@
         .map-overlay { transition: none; }
       }
 
+      /* ---------- 고교 유형별 (보도자료) ---------- */
+      .type-entry {
+        display: flex; align-items: center; gap: 16px; width: 100%;
+        margin-top: 14px; padding: 18px 20px; text-align: left;
+        font: inherit; color: var(--ink); background: var(--surface);
+        border: 1.5px solid var(--line); border-radius: 18px;
+        box-shadow: var(--shadow); cursor: pointer;
+      }
+      .type-entry:hover { border-color: var(--navy-2); }
+      @media (prefers-color-scheme: dark) { .type-entry:hover { border-color: var(--gold); } }
+      .type-entry .te-main { flex: 1; min-width: 0; }
+      .type-entry .te-kicker { display: block; font-size: 12.5px; font-weight: 800; color: var(--muted); }
+      .type-entry .te-title { display: block; margin-top: 2px; font-size: 19px; font-weight: 800; letter-spacing: -.01em; word-break: keep-all; }
+      .type-entry .te-sub { display: block; margin-top: 3px; font-size: 13.5px; color: var(--muted); word-break: keep-all; }
+      .type-entry .te-go {
+        flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+        padding: 10px 16px; border-radius: 999px;
+        background: var(--navy); color: #fff; font-size: 14.5px; font-weight: 800;
+      }
+      @media (prefers-color-scheme: dark) { .type-entry .te-go { background: var(--gold); color: #231a00; } }
+
+      .type-overlay {
+        position: fixed; inset: 0; z-index: 61;
+        background: var(--bg); overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        opacity: 0; transform: translateY(14px);
+        transition: opacity .28s ease, transform .28s ease;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .type-overlay.open { opacity: 1; transform: none; }
+      .type-overlay[hidden] { display: none; }
+      .type-sheet { max-width: 860px; margin: 0 auto; padding: 18px 16px 44px; }
+      .type-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+      .type-head h2 { margin: 0; font-size: clamp(22px, 4.6vw, 30px); font-weight: 800; letter-spacing: -.02em; line-height: 1.2; word-break: keep-all; }
+      .type-head h2 .accent { color: var(--navy-2); }
+      @media (prefers-color-scheme: dark) { .type-head h2 .accent { color: var(--gold); } }
+      .type-head p { margin: 8px 0 0; font-size: 14px; color: var(--muted); text-align: justify; word-break: break-all; }
+      .type-head p a { color: var(--navy-2); font-weight: 700; text-decoration: none; }
+      @media (prefers-color-scheme: dark) { .type-head p a { color: var(--gold); } }
+      .type-head p a:hover { text-decoration: underline; }
+
+      .type-summary {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px;
+      }
+      .type-summary .ts {
+        background: var(--navy); color: #fff; border-radius: 14px; padding: 14px 14px 12px;
+      }
+      .type-summary .ts strong { display: block; font-size: clamp(19px, 3.6vw, 25px); font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+      .type-summary .ts strong .unit { font-size: .58em; font-weight: 600; color: #b9cbe9; margin-left: 2px; }
+      .type-summary .ts > span { display: block; margin-top: 3px; font-size: 12.5px; color: #b9cbe9; word-break: keep-all; }
+
+      /* ---------- 2025~2027 한눈에 그래프 ---------- */
+      .trend {
+        margin-top: 14px; background: var(--surface);
+        border: 1px solid var(--line); border-radius: 18px;
+        box-shadow: var(--shadow); padding: 18px 20px 14px;
+      }
+      .trend-head {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; flex-wrap: wrap;
+      }
+      .trend-head h3 { margin: 0; font-size: 17px; font-weight: 800; word-break: keep-all; }
+      .trend-head h3 .accent { color: var(--navy-2); }
+      @media (prefers-color-scheme: dark) { .trend-head h3 .accent { color: var(--gold); } }
+      .trend-toggle {
+        display: inline-flex; gap: 4px; padding: 4px;
+        background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 999px;
+      }
+      .trend-toggle button {
+        min-height: 38px; padding: 6px 16px;
+        font: inherit; font-size: 14px; font-weight: 800;
+        color: var(--muted); background: transparent; border: 0; border-radius: 999px; cursor: pointer;
+      }
+      .trend-toggle button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .trend-toggle button[aria-pressed="true"] { background: var(--gold); color: #231a00; }
+      }
+      .trend-totals {
+        margin: 10px 0 2px; font-size: 12.5px; font-weight: 600; color: var(--muted);
+        font-variant-numeric: tabular-nums; word-break: keep-all;
+      }
+      .trend-totals strong { color: var(--ink); font-weight: 800; }
+      .trend-svg { display: block; width: 100%; height: auto; }
+      .trend-svg .grid { stroke: var(--line); stroke-width: 1; }
+      .trend-svg .axis { stroke: var(--muted); stroke-width: 1.2; opacity: .6; }
+      .trend-svg .ylab {
+        fill: var(--muted); font-size: 12px; font-weight: 700; text-anchor: end;
+        font-variant-numeric: tabular-nums;
+      }
+      .trend-svg .xlab {
+        fill: var(--muted); font-size: 13px; font-weight: 800; text-anchor: middle;
+        font-variant-numeric: tabular-nums;
+      }
+      .trend-svg .tl { cursor: pointer; transition: opacity .2s ease; }
+      /* 유형을 선택하면 선택한 선만 진하게, 나머지는 수정 전처럼 옅게 */
+      .trend-svg .tl.dim { opacity: .18; }
+      .trend-svg .tl.dim:hover, .trend-svg .tl.dim:focus-visible { opacity: .6; }
+      .trend-svg .tl:focus { outline: none; }
+      .trend-bar-wrap {
+        margin-top: 4px; padding-top: 8px;
+        border-top: 1px solid var(--line);
+      }
+      .trend-bar-wrap.in { animation: trend-bar-in .28s ease; }
+      @keyframes trend-bar-in {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: none; }
+      }
+      .trend-svg .tl:focus-visible .end-label { fill: var(--navy-2); text-decoration: underline; }
+      @media (prefers-color-scheme: dark) {
+        .trend-svg .tl:focus-visible .end-label { fill: var(--gold); }
+      }
+      .trend-svg .break-band { fill: var(--surface-2); opacity: .65; }
+      .trend-svg .break-edge { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; opacity: .55; }
+      .trend-svg .break-mark { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+      .trend-svg .break-label {
+        fill: var(--muted); font-size: 11px; font-weight: 700; text-anchor: middle;
+      }
+      .trend-svg .chart-bg { fill: transparent; }
+      .trend-svg .chart-bg:focus { outline: none; }
+      .trend-svg .chart-bg:focus-visible { stroke: var(--navy-2); stroke-width: 2; }
+      .trend-svg.returnable { cursor: pointer; }
+      .trend-svg .bar-title { fill: var(--ink); font-size: 16px; font-weight: 800; }
+      .trend-svg .bar-subtitle { fill: var(--muted); font-size: 12.5px; font-weight: 700; }
+      .trend-svg .bar-year {
+        fill: var(--muted); font-size: 13px; font-weight: 800; text-anchor: middle;
+        font-variant-numeric: tabular-nums;
+      }
+      .trend-svg .end-label { fill: var(--ink); font-size: 12.5px; font-weight: 800; }
+      .trend-svg .end-label .v { fill: var(--muted); font-weight: 700; }
+      .trend-svg .pt-val {
+        fill: var(--ink); font-size: 12.5px; font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round;
+      }
+      .trend-readout {
+        margin-top: 6px; min-height: 24px;
+        font-size: 14px; color: var(--muted); word-break: keep-all;
+        font-variant-numeric: tabular-nums;
+      }
+      .trend-readout:empty { display: none; }
+
+      .type-tools {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        margin: 20px 0 12px; flex-wrap: wrap;
+      }
+      .type-tools h3 { margin: 0; font-size: 17px; font-weight: 800; }
+      .type-toggle {
+        display: inline-flex; gap: 4px; padding: 4px;
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 999px;
+      }
+      .type-toggle button {
+        min-height: 40px; padding: 7px 16px;
+        font: inherit; font-size: 14.5px; font-weight: 800;
+        color: var(--muted); background: transparent; border: 0; border-radius: 999px; cursor: pointer;
+        font-variant-numeric: tabular-nums;
+      }
+      .type-toggle button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .type-toggle button[aria-pressed="true"] { background: var(--gold); color: #231a00; }
+      }
+
+      .type-totals {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+      }
+      .type-totals .tt {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 14px; padding: 12px 14px; text-align: center;
+      }
+      .type-totals .tt > span { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); word-break: keep-all; }
+      .type-totals .tt strong { display: block; margin-top: 2px; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .type-totals .tt strong .unit { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 1px; }
+
+      .type-list { display: flex; flex-direction: column; gap: 8px; }
+      .type-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 16px; padding: 14px 18px 12px;
+      }
+      .type-card .tc-top {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      }
+      .type-card h4 { margin: 0; font-size: 17px; font-weight: 800; word-break: keep-all; }
+      .type-card .tc-total { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+      .type-card .tc-total strong { font-size: 24px; font-weight: 800; }
+      .type-card .tc-total .unit { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 1px; }
+      .type-card .tc-total .pct {
+        margin-left: 8px; padding: 3px 9px; border-radius: 999px;
+        background: var(--gold-soft); font-size: 13px; font-weight: 800;
+      }
+      .type-card .tc-bar {
+        height: 10px; margin: 9px 0 11px; border-radius: 999px;
+        background: var(--surface-2); overflow: hidden;
+      }
+      .type-card .tc-bar i { display: block; height: 100%; border-radius: 999px; background: var(--bar); }
+      .type-card.major .tc-bar i { background: var(--gold); }
+      .type-card .tc-rows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
+      .type-card .tc-rows div { text-align: center; background: var(--surface-2); border-radius: 10px; padding: 7px 2px 6px; }
+      .type-card .tc-rows dt { font-size: 11.5px; font-weight: 700; color: var(--muted); word-break: keep-all; }
+      .type-card .tc-rows dd { margin: 1px 0 0; font-size: 15.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .type-card .tc-rows dd .p { font-size: 12px; font-weight: 700; color: var(--muted); margin-left: 3px; }
+      .type-card .tc-rows dd.na { color: var(--muted); font-weight: 600; }
+
+      .type-notes {
+        margin-top: 20px; background: var(--surface);
+        border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px;
+      }
+      .type-notes h3 { margin: 0 0 8px; font-size: 15.5px; font-weight: 800; }
+      .type-notes p { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; text-align: justify; word-break: break-all; }
+      .type-notes p strong { color: var(--ink); }
+      .type-notes a { color: var(--navy-2); font-weight: 700; text-decoration: none; }
+      @media (prefers-color-scheme: dark) { .type-notes a { color: var(--gold); } }
+      .type-notes a:hover { text-decoration: underline; }
+      @media (prefers-reduced-motion: reduce) {
+        .type-overlay { transition: none; }
+        .trend-svg .tl { transition: none; }
+        .trend-bar-wrap.in { animation: none; }
+      }
+
       /* ---------- Mobile ---------- */
       @media (max-width: 760px) {
         .wrap { padding: 14px 12px 40px; }
@@ -458,9 +690,17 @@
         .map-compass { right: 12px; top: 12px; }
         .map-rotate-btns { left: 12px; bottom: 12px; }
         .map-reset { right: 12px; bottom: 12px; }
+        .type-entry { padding: 16px; gap: 12px; }
+        .type-entry .te-title { font-size: 17.5px; }
+        .type-entry .te-go { padding: 9px 13px; }
+        .type-sheet { padding: 14px 12px 36px; }
+        .type-summary { grid-template-columns: repeat(2, 1fr); }
+        .trend { padding: 16px 14px 12px; }
+        .type-card { padding: 13px 14px 11px; }
+        .type-card .tc-total strong { font-size: 21px; }
       }
       @media print {
-        .toolbar, .reset-btn, .map-overlay, .map-hint { display: none !important; }
+        .toolbar, .reset-btn, .map-overlay, .map-hint, .type-entry, .type-overlay { display: none !important; }
         body { background: #fff; }
         .row, .notes { break-inside: avoid; }
       }
@@ -471,13 +711,13 @@
       <header class="hero">
         <p class="eyebrow">2027학년도 · 서울대학교 수시 최초합격</p>
         <h1>고교별 합격실적 <span class="accent">톱100</span></h1>
-        <p class="sub">합격자 3명 이상인 고등학교 108개교(공동순위 포함)의 2027학년도 수시 최초합격 실적과 최근 4개년 추이를 한눈에 볼 수 있습니다.</p>
+        <p class="sub">합격자 3명 이상인 고등학교 110개교(공동순위 포함)의 2027학년도 수시 최초합격 실적과 최근 4개년 추이를 한눈에 볼 수 있습니다.</p>
         <div class="stats" id="statsCard" role="button" tabindex="0" aria-haspopup="dialog"
              aria-label="지도에서 학교별 합격자 수 막대 보기">
-          <div class="stat"><strong>108<span class="unit">개교</span></strong><span>3명 이상 합격 고교</span></div>
-          <div class="stat"><strong>674<span class="unit">명</span></strong><span>108개교 합격자 합계</span></div>
+          <div class="stat"><strong>110<span class="unit">개교</span></strong><span>3명 이상 합격 고교</span></div>
+          <div class="stat"><strong>682<span class="unit">명</span></strong><span>110개교 합격자 합계</span></div>
           <div class="stat"><strong>대원외고 29<span class="unit">명</span></strong><span>1위 · 서울 광진구</span></div>
-          <div class="stat"><strong>서울 37 · 경기 25</strong><span>시·도별 최다 (개교)</span></div>
+          <div class="stat"><strong>서울 38 · 경기 25</strong><span>시·도별 최다 (개교)</span></div>
           <span class="map-hint">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg>
             지도에서 학교별 막대 보기
@@ -487,6 +727,15 @@
       </header>
 
       <p class="source-line">출처: 베리타스알파 <a href="https://www.veritas-a.com/news/articleView.html?idxno=644022" target="_blank" rel="noopener">“[단독] 2027 서울대 수시최초 톱100”</a></p>
+
+      <button class="type-entry" id="typeEntry" type="button" aria-haspopup="dialog">
+        <span class="te-main">
+          <span class="te-kicker">서울대학교 입학본부 보도자료</span>
+          <span class="te-title">고교 유형별 합격 현황</span>
+          <span class="te-sub">일반고·자사고·영재고 등 9개 유형 · 전형별 인원과 비율 (2025~2027학년도)</span>
+        </span>
+        <span class="te-go">보기 <span aria-hidden="true">›</span></span>
+      </button>
 
       <div class="toolbar">
         <div class="searchbox">
@@ -511,7 +760,7 @@
       </div>
 
       <div class="meta-row">
-        <p class="count" aria-live="polite"><strong id="countNum">108</strong>개교 표시 중 <span id="countNote"></span></p>
+        <p class="count" aria-live="polite"><strong id="countNum">110</strong>개교 표시 중 <span id="countNote"></span></p>
         <button class="reset-btn" id="resetBtn" type="button">검색·필터 초기화</button>
       </div>
 
@@ -527,8 +776,19 @@
 
       <div class="empty" id="empty">
         <p>찾는 학교가 없습니다</p>
-        <span>학교 이름의 일부나 초성으로 다시 검색해 보세요.<br />이 표에는 합격자 3명 이상인 108개교만 실려 있습니다.</span>
+        <span>학교 이름의 일부나 초성으로 다시 검색해 보세요.<br />이 표에는 합격자 3명 이상인 110개교만 실려 있습니다.</span>
       </div>
+
+      <section class="med">
+        <h2>서울대 의대 수시 합격 고교</h2>
+        <p>베리타스알파 조사로 파악된 서울대 의대 수시 합격자는 선발인원 96명 중 67명입니다.</p>
+        <p><strong>2명 11개교</strong> · 하나고, 단대부고, 상문고, 청원고(충북), 상산고, 보인고, 반포고, 진선여고, 세화고, 정화여고(대구), 능인고(대구)</p>
+        <p><strong>1명 45개교</strong> · 충남삼성고(충남), 대전대성고(대전), 포항제철고(경북), 이화여고(서울), 민사고(강원), 인천포스코고(인천), 영동고(서울), 대전고(대전), 서울고(서울), 양서고(경기), 세화여고(서울), 국립공주사대부고(충남), 대광고(서울), 광주서석고(광주), 영복여고(경기), 대전대신고(대전), 중동고(서울), 남녕고(제주), 능주고(전남), 은광여고(서울), 충남고(대전), 중산고(서울), 양정고(서울), 용인홍천고(경기), 제주제일고(제주), 해룡고(전남), 서대전고(대전), 경구고(경북), 김포고(경기), 세마고(경기), 병점고(경기), 휘문고(서울), 보평고(경기), 문성고(광주), 분당중앙고(경기), 광덕고(광주), 낙생고(경기), 전주고(전북), 청원고(서울), 운유고(경기), 해운대고(부산), 광주대동고(광주), 서울문영여고(서울), 잠신고(서울), 대구여고(대구)</p>
+        <p>경기고 3명은 조사에 응하지 않아 입시업계를 통해 알려진 값으로, 위 집계(67명)에는 포함되지 않았습니다.</p>
+        <p class="source">출처: 베리타스알파
+          <a href="https://www.veritas-a.com/news/articleView.html?idxno=644182" target="_blank" rel="noopener">“[단독] 2027 서울대 의대 수시 합격 고교.. 하나 상산 능인 등 11개교 ‘2명’”</a>
+        </p>
+      </section>
 
       <section class="notes">
         <h2>조사 기준</h2>
@@ -541,6 +801,7 @@
           <li>2023~2026은 해당 학년 서울대 수시최초 합격 인원으로, 수시추합 인원은 제외된 수치</li>
           <li>‘-’는 미확인</li>
           <li>* 인천포스코고 2024·2025년은 원본 표에서 ‘-’(미확인)였습니다. 0명이 아니라 그 해 조사에서 확인되지 않은 값으로, 베리타스알파 후속 기사에서 확인한 수시 최종(추합 포함) 7명으로 보정했습니다. 다른 연도는 수시 최초합격 기준이라 기준이 다릅니다. (2025대입 수시 7명·정시 4명·총 11명, 2024대입 수시 7명·정시 2명·총 9명 · 출처: 베리타스알파 idxno=641839, idxno=588150)</li>
+          <li>12월 21일 추가 제보로 대광고(5명)·경구고(3명)가 반영돼 110개교가 됐습니다. 두 학교의 1단계·고3 학생수 등 확인되지 않은 값은 ‘-’로 표시했습니다.</li>
         </ul>
         <p class="source">출처: 베리타스알파
           <a href="https://www.veritas-a.com/news/articleView.html?idxno=644022" target="_blank" rel="noopener">“[단독] 2027 서울대 수시최초 톱100.. 대원외고 ‘톱’ 하나 한영외/충남삼성 명덕외 톱5”</a>
@@ -573,7 +834,7 @@
 
         <div class="map-frame">
           <svg id="mapSvg" viewBox="0 0 700 1150" role="img"
-               aria-label="지도 위에 시·도 경계선과 108개교의 2027학년도 서울대 수시 최초합격자 수 입체 막대를 표시한 그림. 한 손가락으로 끌면 시점이 3차원으로 돌고 기울어지고, 두 손가락으로 확대 축소하고 이동할 수 있습니다"></svg>
+               aria-label="지도 위에 시·도 경계선과 110개교의 2027학년도 서울대 수시 최초합격자 수 입체 막대를 표시한 그림. 한 손가락으로 끌면 시점이 3차원으로 돌고 기울어지고, 두 손가락으로 확대 축소하고 이동할 수 있습니다"></svg>
           <button class="map-compass" id="compassBtn" type="button"
                   aria-label="시점 방향 초기화 (북쪽을 위로, 기울기 처음대로)" title="북쪽을 위로 · 기울기 초기화">
             <span class="compass-needle" id="compassNeedle" aria-hidden="true"><b>N</b><i></i><em></em></span>
@@ -594,8 +855,62 @@
       </div>
     </div>
 
+    <div class="type-overlay" id="typeOverlay" role="dialog" aria-modal="true"
+         aria-labelledby="typeTitle" hidden>
+      <div class="type-sheet">
+        <div class="type-head">
+          <div>
+            <h2 id="typeTitle">고교 유형별 <span class="accent">합격 현황</span></h2>
+            <p>서울대학교 입학본부 보도자료 「2027학년도 서울대학교 수시모집 선발 결과」(2026년 12월 17일)의 [표 4] 수시모집 합격생의 고교 유형별 현황입니다. 최초 합격생 기준이며, 비율은 해당 전형(또는 전체) 합격생 가운데 그 유형이 차지하는 몫입니다.</p>
+          </div>
+          <button class="map-close" id="typeClose" type="button">← 돌아가기</button>
+        </div>
+
+        <div class="type-summary" aria-label="2027학년도 요약">
+          <div class="ts"><strong>2,237<span class="unit">명</span></strong><span>2027학년도 수시 최초 합격생</span></div>
+          <div class="ts"><strong>779<span class="unit">개교</span></strong><span>합격생 배출 고교</span></div>
+          <div class="ts"><strong>1,159<span class="unit">명 · 51.8%</span></strong><span>일반고+자공고 합산</span></div>
+          <div class="ts"><strong>80<span class="unit">개교</span></strong><span>최근 3년 합격생 없던 일반고(자공고 포함)에서 배출 · 군 지역 5개교 포함</span></div>
+        </div>
+
+        <section class="trend" aria-label="고교 유형별 2025학년도부터 2027학년도까지 그래프">
+          <div class="trend-head">
+            <h3>2025~2027 <span class="accent">한눈에</span></h3>
+            <div class="trend-toggle" role="group" aria-label="그래프 단위 선택">
+              <button type="button" data-mode="count" aria-pressed="true">인원</button>
+              <button type="button" data-mode="pct" aria-pressed="false">비율</button>
+            </div>
+          </div>
+          <p class="trend-totals" id="trendTotals"></p>
+          <div id="trendChart"></div>
+          <p class="trend-readout" id="trendReadout" aria-live="polite"></p>
+        </section>
+
+        <div class="type-tools">
+          <h3 id="typeYearTitle">2027학년도</h3>
+          <div class="type-toggle" role="group" aria-label="학년도 선택">
+            <button type="button" data-year="2027" aria-pressed="true">2027</button>
+            <button type="button" data-year="2026" aria-pressed="false">2026</button>
+            <button type="button" data-year="2025" aria-pressed="false">2025</button>
+          </div>
+        </div>
+
+        <div class="type-totals" id="typeTotals" aria-label="전형별 합격생 수"></div>
+        <section class="type-list" id="typeList" aria-label="고교 유형별 합격생 수와 비율"></section>
+
+        <section class="type-notes">
+          <h3>읽는 법</h3>
+          <p>위 꺾은선 그래프는 9개 유형의 <strong>전체 합격생</strong>을 한 그림에 겹쳐 그린 것으로, 오른쪽 이름표는 2027학년도 값입니다. 일반고와 나머지 유형의 차이가 커서 인원은 500~1,000명, 비율은 20~45% 구간을 생략해 표시했습니다. 선이나 오른쪽 이름표를 누르면 선택한 유형만 진하게 표시되고 나머지는 옅어지며, 꺾은선 그래프 아래에 그 유형의 2025~2027학년도 막대그래프가 나타납니다. 꺾은선 그래프의 빈 바탕을 누르면 막대그래프가 사라지고 전체 유형이 다시 보입니다. 아래 각 카드의 큰 숫자는 선택한 학년도의 그 유형 <strong>전체 합격생 수와 전체 대비 비율</strong>이고, 세 칸은 전형별 인원과 그 전형 안에서의 비율입니다. 카드 막대 길이는 전체 합격생 대비 비율과 같습니다(예: 일반고 49.5%면 막대가 절반쯤 찹니다).</p>
+          <p>2026·2025학년도 표에서 원문이 ‘-’로 표기한 칸은 그대로 ‘-’로 표시했습니다. ‘기타’는 보도자료의 특성화고·검정고시·기타(외국고 등)를 합친 값입니다.</p>
+          <p>출처: 서울대학교 입학본부
+            <a href="https://admission.snu.ac.kr/undergraduate/notice?md=v&amp;bbsidx=181097" target="_blank" rel="noopener">「2027학년도 서울대학교 수시모집 선발 결과 보도자료」 공지</a>
+          </p>
+        </section>
+      </div>
+    </div>
+
     <script>
-      var DATA = [{"idx":0,"rank":1,"name":"대원외고","total":"29","cur":"27","grad":"2","stage":"45","students":"254","y26":"28","y25":"29","y24":"24","y23":"28","sido":"서울","loc":"광진구","type":"외고"},{"idx":1,"rank":2,"name":"하나고","total":"22","cur":"22","grad":"0","stage":"31","students":"208","y26":"20","y25":"25","y24":"29","y23":"42","sido":"서울","loc":"은평구","type":"자사고(전국)"},{"idx":2,"rank":3,"name":"한영외고","total":"21","cur":"21","grad":"0","stage":"23","students":"224","y26":"17","y25":"10","y24":"21","y23":"19","sido":"서울","loc":"강동구","type":"외고"},{"idx":3,"rank":3,"name":"충남삼성고","total":"21","cur":"21","grad":"0","stage":"30","students":"360","y26":"15","y25":"14","y24":"13","y23":"14","sido":"충남","loc":"아산시","type":"자사고(광역)"},{"idx":4,"rank":5,"name":"명덕외고","total":"19","cur":"18","grad":"1","stage":"26","students":"240","y26":"17","y25":"17","y24":"22","y23":"14","sido":"서울","loc":"강서구","type":"외고"},{"idx":5,"rank":6,"name":"선덕고","total":"16","cur":"15","grad":"1","stage":"25","students":"376","y26":"8","y25":"-","y24":"18","y23":"8","sido":"서울","loc":"도봉구","type":"자사고(광역)"},{"idx":6,"rank":7,"name":"대일외고","total":"15","cur":"15","grad":"-","stage":"24","students":"236","y26":"17","y25":"24","y24":"14","y23":"25","sido":"서울","loc":"성북구","type":"외고"},{"idx":7,"rank":8,"name":"한민고","total":"14","cur":"14","grad":"0","stage":"28","students":"346","y26":"9","y25":"8","y24":"15","y23":"12","sido":"경기","loc":"파주시","type":"일반고(비평준)"},{"idx":8,"rank":9,"name":"안양외고","total":"13","cur":"13","grad":"0","stage":"19","students":"237","y26":"9","y25":"11","y24":"15","y23":"14","sido":"경기","loc":"안양시","type":"외고"},{"idx":9,"rank":10,"name":"대전대성고","total":"12","cur":"12","grad":"0","stage":"21","students":"324","y26":"5","y25":"8","y24":"7","y23":"5","sido":"대전","loc":"중구","type":"자사고(광역)"},{"idx":10,"rank":11,"name":"과천외고","total":"11","cur":"10","grad":"1","stage":"19","students":"222","y26":"8","y25":"11","y24":"9","y23":"11","sido":"경기","loc":"과천시","type":"외고"},{"idx":11,"rank":11,"name":"고양외고","total":"11","cur":"11","grad":"0","stage":"22","students":"232","y26":"16","y25":"15","y24":"15","y23":"10","sido":"경기","loc":"고양시","type":"외고"},{"idx":12,"rank":11,"name":"포항제철고","total":"11","cur":"11","grad":"0","stage":"19","students":"284","y26":"8","y25":"7","y24":"7","y23":"13","sido":"경북","loc":"포항시","type":"자사고(전국)"},{"idx":13,"rank":11,"name":"이화여고","total":"11","cur":"11","grad":"-","stage":"18","students":"398","y26":"9","y25":"-","y24":"7","y23":"5","sido":"서울","loc":"중구","type":"자사고(광역)"},{"idx":14,"rank":15,"name":"단대부고","total":"10","cur":"10","grad":"-","stage":"22","students":"385","y26":"4","y25":"5","y24":"3","y23":"6","sido":"서울","loc":"강남구","type":"일반고(특구)"},{"idx":15,"rank":15,"name":"상문고","total":"10","cur":"10","grad":"0","stage":"18","students":"423","y26":"8","y25":"9","y24":"6","y23":"5","sido":"서울","loc":"서초구","type":"일반고(특구)"},{"idx":16,"rank":17,"name":"민사고","total":"9","cur":"9","grad":"0","stage":"18","students":"145","y26":"16","y25":"17","y24":"22","y23":"22","sido":"강원","loc":"횡성군","type":"자사고(전국)"},{"idx":17,"rank":17,"name":"고양국제고","total":"9","cur":"9","grad":"-","stage":"11","students":"189","y26":"13","y25":"17","y24":"13","y23":"14","sido":"경기","loc":"고양시","type":"국제고"},{"idx":18,"rank":19,"name":"청심국제고","total":"8","cur":"7","grad":"1","stage":"19","students":"123","y26":"7","y25":"6","y24":"9","y23":"7","sido":"경기","loc":"가평군","type":"국제고"},{"idx":19,"rank":19,"name":"동탄국제고","total":"8","cur":"8","grad":"0","stage":"11","students":"190","y26":"16","y25":"5","y24":"10","y23":"8","sido":"경기","loc":"화성시","type":"국제고"},{"idx":20,"rank":19,"name":"성남외고","total":"8","cur":"7","grad":"1","stage":"-","students":"191","y26":"7","y25":"-","y24":"10","y23":"8","sido":"경기","loc":"성남시","type":"외고"},{"idx":21,"rank":19,"name":"청원고","total":"8","cur":"8","grad":"0","stage":"16","students":"201","y26":"7","y25":"7","y24":"10","y23":"3","sido":"충북","loc":"청주시","type":"자공고(비평준)"},{"idx":22,"rank":19,"name":"인천포스코고","total":"8","cur":"7","grad":"1","stage":"16","students":"234","y26":"3","y25":"7*","y24":"7*","y23":"12","sido":"인천","loc":"연수구","type":"자사고(광역)","note":"’24·’25는 수시 최종(추합 포함) 기준 *"},{"idx":23,"rank":19,"name":"영동고","total":"8","cur":"8","grad":"0","stage":"14","students":"282","y26":"7","y25":"0","y24":"2","y23":"8","sido":"서울","loc":"강남구","type":"일반고(특구)"},{"idx":24,"rank":19,"name":"대전고","total":"8","cur":"8","grad":"0","stage":"11","students":"300","y26":"8","y25":"4","y24":"13","y23":"8","sido":"대전","loc":"중구","type":"자공고"},{"idx":25,"rank":19,"name":"신일고","total":"8","cur":"8","grad":"0","stage":"13","students":"307","y26":"6","y25":"5","y24":"3","y23":"3","sido":"서울","loc":"강북구","type":"자사고(광역)"},{"idx":26,"rank":19,"name":"상산고","total":"8","cur":"8","grad":"0","stage":"15","students":"338","y26":"3","y25":"5","y24":"3","y23":"-","sido":"전북","loc":"전주시","type":"자사고(전국)"},{"idx":27,"rank":19,"name":"서울고","total":"8","cur":"8","grad":"0","stage":"-","students":"414","y26":"-","y25":"-","y24":"-","y23":"-","sido":"서울","loc":"서초구","type":"일반고(특구)"},{"idx":28,"rank":19,"name":"동화고","total":"8","cur":"8","grad":"-","stage":"17","students":"458","y26":"-","y25":"8","y24":"6","y23":"6","sido":"경기","loc":"남양주시","type":"일반고(비평준)"},{"idx":29,"rank":30,"name":"경희고","total":"7","cur":"7","grad":"0","stage":"12","students":"225","y26":"7","y25":"4","y24":"3","y23":"5","sido":"서울","loc":"동대문구","type":"자사고(광역)"},{"idx":30,"rank":30,"name":"양서고","total":"7","cur":"7","grad":"-","stage":"15","students":"246","y26":"-","y25":"-","y24":"-","y23":"-","sido":"경기","loc":"양평군","type":"일반고(비평준)"},{"idx":31,"rank":30,"name":"보인고","total":"7","cur":"7","grad":"0","stage":"13","students":"348","y26":"4","y25":"7","y24":"6","y23":"4","sido":"서울","loc":"송파구","type":"자사고(광역)"},{"idx":32,"rank":30,"name":"세화여고","total":"7","cur":"7","grad":"0","stage":"15","students":"358","y26":"6","y25":"6","y24":"3","y23":"5","sido":"서울","loc":"서초구","type":"자사고(광역, 특구)"},{"idx":33,"rank":34,"name":"반포고","total":"6","cur":"6","grad":"0","stage":"-","students":"274","y26":"2","y25":"3","y24":"4","y23":"5","sido":"서울","loc":"서초구","type":"일반고(특구)"},{"idx":34,"rank":34,"name":"진선여고","total":"6","cur":"6","grad":"0","stage":"8","students":"293","y26":"4","y25":"2","y24":"-","y23":"1","sido":"서울","loc":"강남구","type":"일반고(특구)"},{"idx":35,"rank":34,"name":"중대부고","total":"6","cur":"6","grad":"0","stage":"11","students":"327","y26":"3","y25":"5","y24":"3","y23":"-","sido":"서울","loc":"강남구","type":"일반고(특구)"},{"idx":36,"rank":34,"name":"운정고","total":"6","cur":"6","grad":"0","stage":"15","students":"400","y26":"8","y25":"8","y24":"6","y23":"3","sido":"경기","loc":"파주시","type":"자공고(비평준)"},{"idx":37,"rank":34,"name":"한영고","total":"6","cur":"6","grad":"0","stage":"10","students":"412","y26":"3","y25":"0","y24":"5","y23":"5","sido":"서울","loc":"강동구","type":"일반고"},{"idx":38,"rank":39,"name":"대구국제고","total":"5","cur":"5","grad":"0","stage":"-","students":"102","y26":"2","y25":"5","y24":"4","y23":"-","sido":"대구","loc":"북구","type":"국제고"},{"idx":39,"rank":39,"name":"국립공주사대부고","total":"5","cur":"5","grad":"0","stage":"13","students":"150","y26":"4","y25":"2","y24":"7","y23":"13","sido":"충남","loc":"공주시","type":"자율학교(전국)"},{"idx":40,"rank":39,"name":"김포외고","total":"5","cur":"5","grad":"0","stage":"-","students":"179","y26":"5","y25":"4","y24":"-","y23":"4","sido":"경기","loc":"김포시","type":"외고"},{"idx":41,"rank":39,"name":"고려고","total":"5","cur":"5","grad":"-","stage":"8","students":"187","y26":"2","y25":"3","y24":"4","y23":"4","sido":"광주","loc":"북구","type":"일반고"},{"idx":42,"rank":39,"name":"광주서석고","total":"5","cur":"5","grad":"0","stage":"5","students":"218","y26":"-","y25":"-","y24":"-","y23":"-","sido":"광주","loc":"서구","type":"일반고"},{"idx":43,"rank":39,"name":"김천고","total":"5","cur":"5","grad":"0","stage":"11","students":"229","y26":"6","y25":"7","y24":"9","y23":"7","sido":"경북","loc":"김천시","type":"자사고(전국)"},{"idx":44,"rank":39,"name":"부산외고","total":"5","cur":"5","grad":"0","stage":"16","students":"239","y26":"-","y25":"14","y24":"10","y23":"6","sido":"부산","loc":"연제구","type":"외고"},{"idx":45,"rank":39,"name":"대전외고","total":"5","cur":"5","grad":"0","stage":"-","students":"252","y26":"7","y25":"13","y24":"8","y23":"8","sido":"대전","loc":"서구","type":"외고"},{"idx":46,"rank":39,"name":"영복여고","total":"5","cur":"5","grad":"0","stage":"-","students":"270","y26":"-","y25":"2","y24":"4","y23":"-","sido":"경기","loc":"수원시","type":"일반고"},{"idx":47,"rank":39,"name":"중앙고","total":"5","cur":"5","grad":"0","stage":"-","students":"291","y26":"1","y25":"2","y24":"5","y23":"4","sido":"서울","loc":"종로구","type":"자사고(광역)"},{"idx":48,"rank":39,"name":"경산여고","total":"5","cur":"5","grad":"0","stage":"-","students":"295","y26":"3","y25":"3","y24":"5","y23":"-","sido":"경북","loc":"경산시","type":"일반고(비평준)"},{"idx":49,"rank":39,"name":"대전대신고","total":"5","cur":"-","grad":"-","stage":"14","students":"333","y26":"8","y25":"7","y24":"6","y23":"3","sido":"대전","loc":"서구","type":"자사고(광역)"},{"idx":50,"rank":39,"name":"중동고","total":"5","cur":"5","grad":"0","stage":"7","students":"364","y26":"10","y25":"3","y24":"6","y23":"2","sido":"서울","loc":"강남구","type":"자사고(광역, 특구)"},{"idx":51,"rank":39,"name":"남녕고","total":"5","cur":"5","grad":"0","stage":"-","students":"397","y26":"3","y25":"4","y24":"4","y23":"4","sido":"제주","loc":"제주시","type":"일반고"},{"idx":52,"rank":39,"name":"배재고","total":"5","cur":"5","grad":"0","stage":"19","students":"430","y26":"8","y25":"11","y24":"9","y23":"6","sido":"서울","loc":"강동구","type":"자사고(광역)"},{"idx":53,"rank":54,"name":"남해해성고","total":"4","cur":"4","grad":"0","stage":"9","students":"85","y26":"-","y25":"3","y24":"7","y23":"8","sido":"경남","loc":"남해군","type":"자율학교(전국)"},{"idx":54,"rank":54,"name":"인천국제고","total":"4","cur":"4","grad":"0","stage":"10","students":"125","y26":"8","y25":"6","y24":"11","y23":"7","sido":"인천","loc":"중구","type":"국제고"},{"idx":55,"rank":54,"name":"한일고","total":"4","cur":"4","grad":"0","stage":"8","students":"127","y26":"-","y25":"5","y24":"3","y23":"7","sido":"충남","loc":"공주시","type":"자율학교(전국)"},{"idx":56,"rank":54,"name":"이화외고","total":"4","cur":"4","grad":"0","stage":"-","students":"129","y26":"-","y25":"4","y24":"3","y23":"-","sido":"서울","loc":"중구","type":"외고"},{"idx":57,"rank":54,"name":"포항동성고","total":"4","cur":"4","grad":"0","stage":"9","students":"154","y26":"2","y25":"3","y24":"4","y23":"-","sido":"경북","loc":"포항시","type":"일반고(비평준)"},{"idx":58,"rank":54,"name":"능주고","total":"4","cur":"4","grad":"0","stage":"4","students":"156","y26":"2","y25":"2","y24":"3","y23":"3","sido":"전남","loc":"화순군","type":"일반고(비평준)"},{"idx":59,"rank":54,"name":"거창대성고","total":"4","cur":"4","grad":"0","stage":"10","students":"159","y26":"5","y25":"1","y24":"5","y23":"6","sido":"경남","loc":"거창군","type":"자율학교(전국)"},{"idx":60,"rank":54,"name":"경남외고","total":"4","cur":"4","grad":"0","stage":"-","students":"186","y26":"3","y25":"4","y24":"-","y23":"2","sido":"경남","loc":"양산시","type":"외고"},{"idx":61,"rank":54,"name":"선일여고","total":"4","cur":"4","grad":"0","stage":"-","students":"193","y26":"2","y25":"3","y24":"-","y23":"-","sido":"서울","loc":"은평구","type":"일반고"},{"idx":62,"rank":54,"name":"계성고","total":"4","cur":"4","grad":"0","stage":"-","students":"217","y26":"1","y25":"-","y24":"2","y23":"2","sido":"대구","loc":"서구","type":"자사고(광역)"},{"idx":63,"rank":54,"name":"대성고","total":"4","cur":"4","grad":"0","stage":"11","students":"222","y26":"3","y25":"1","y24":"2","y23":"2","sido":"서울","loc":"은평구","type":"일반고"},{"idx":64,"rank":54,"name":"은광여고","total":"4","cur":"4","grad":"0","stage":"5","students":"229","y26":"3","y25":"3","y24":"2","y23":"-","sido":"서울","loc":"강남구","type":"일반고(특구)"},{"idx":65,"rank":54,"name":"충남고","total":"4","cur":"4","grad":"0","stage":"-","students":"294","y26":"4","y25":"2","y24":"3","y23":"3","sido":"대전","loc":"서구","type":"자공고"},{"idx":66,"rank":54,"name":"유신고","total":"4","cur":"4","grad":"0","stage":"10","students":"295","y26":"4","y25":"3","y24":"-","y23":"-","sido":"경기","loc":"수원시","type":"일반고"},{"idx":67,"rank":54,"name":"숭덕여고","total":"4","cur":"4","grad":"0","stage":"5","students":"298","y26":"1","y25":"3","y24":"4","y23":"-","sido":"인천","loc":"남동구","type":"일반고"},{"idx":68,"rank":54,"name":"한대부고","total":"4","cur":"4","grad":"0","stage":"-","students":"304","y26":"-","y25":"0","y24":"4","y23":"6","sido":"서울","loc":"성동구","type":"자사고(광역)"},{"idx":69,"rank":54,"name":"분당대진고","total":"4","cur":"4","grad":"0","stage":"10","students":"308","y26":"2","y25":"6","y24":"4","y23":"-","sido":"경기","loc":"성남시","type":"일반고(특구)"},{"idx":70,"rank":54,"name":"중산고","total":"4","cur":"4","grad":"0","stage":"10","students":"309","y26":"3","y25":"6","y24":"3","y23":"2","sido":"서울","loc":"강남구","type":"일반고(특구)"},{"idx":71,"rank":54,"name":"화성고","total":"4","cur":"4","grad":"0","stage":"14","students":"309","y26":"5","y25":"5","y24":"3","y23":"-","sido":"경기","loc":"화성시","type":"일반고(비평준)"},{"idx":72,"rank":54,"name":"양정고","total":"4","cur":"4","grad":"0","stage":"8","students":"340","y26":"1","y25":"1","y24":"4","y23":"3","sido":"서울","loc":"양천구","type":"자사고(광역, 특구)"},{"idx":73,"rank":54,"name":"세화고","total":"4","cur":"4","grad":"0","stage":"14","students":"350","y26":"5","y25":"2","y24":"7","y23":"6","sido":"서울","loc":"서초구","type":"자사고(광역, 특구)"},{"idx":74,"rank":54,"name":"용인홍천고","total":"4","cur":"4","grad":"0","stage":"10","students":"380","y26":"4","y25":"2","y24":"-","y23":"-","sido":"경기","loc":"용인시","type":"일반고"},{"idx":75,"rank":54,"name":"제주제일고","total":"4","cur":"4","grad":"0","stage":"10","students":"393","y26":"6","y25":"7","y24":"-","y23":"1","sido":"제주","loc":"제주시","type":"일반고"},{"idx":76,"rank":54,"name":"숙명여고","total":"4","cur":"4","grad":"0","stage":"11","students":"419","y26":"4","y25":"3","y24":"7","y23":"6","sido":"서울","loc":"강남구","type":"일반고(특구)"},{"idx":77,"rank":78,"name":"충북과고","total":"3","cur":"3","grad":"0","stage":"-","students":"55","y26":"2","y25":"4","y24":"2","y23":"4","sido":"충북","loc":"청주시","type":"과고"},{"idx":78,"rank":78,"name":"경산과고","total":"3","cur":"3","grad":"0","stage":"-","students":"61","y26":"3","y25":"2","y24":"-","y23":"2","sido":"경북","loc":"경산시","type":"과고"},{"idx":79,"rank":78,"name":"창녕옥야고","total":"3","cur":"3","grad":"0","stage":"-","students":"89","y26":"3","y25":"1","y24":"2","y23":"-","sido":"경남","loc":"창녕군","type":"일반고(비평준)"},{"idx":80,"rank":78,"name":"풍산고","total":"3","cur":"3","grad":"0","stage":"6","students":"90","y26":"4","y25":"3","y24":"1","y23":"-","sido":"경북","loc":"안동시","type":"자율학교(전국)"},{"idx":81,"rank":78,"name":"성주여고","total":"3","cur":"3","grad":"0","stage":"-","students":"96","y26":"-","y25":"2","y24":"-","y23":"-","sido":"경북","loc":"성주군","type":"일반고(비평준)"},{"idx":82,"rank":78,"name":"해룡고","total":"3","cur":"3","grad":"0","stage":"3","students":"145","y26":"3","y25":"4","y24":"2","y23":"-","sido":"전남","loc":"영광군","type":"일반고(비평준)"},{"idx":83,"rank":78,"name":"충주고","total":"3","cur":"3","grad":"0","stage":"-","students":"193","y26":"1","y25":"0","y24":"1","y23":"3","sido":"충북","loc":"충주시","type":"자공고(비평준)"},{"idx":84,"rank":78,"name":"서대전고","total":"3","cur":"3","grad":"0","stage":"-","students":"194","y26":"3","y25":"1","y24":"3","y23":"-","sido":"대전","loc":"서구","type":"일반고"},{"idx":85,"rank":78,"name":"경신고","total":"3","cur":"3","grad":"-","stage":"7","students":"201","y26":"3","y25":"-","y24":"2","y23":"2","sido":"대구","loc":"수성구","type":"일반고(특구)"},{"idx":86,"rank":78,"name":"정화여고","total":"3","cur":"3","grad":"0","stage":"5","students":"227","y26":"2","y25":"1","y24":"-","y23":"-","sido":"대구","loc":"수성구","type":"일반고"},{"idx":87,"rank":78,"name":"현일고","total":"3","cur":"3","grad":"0","stage":"-","students":"227","y26":"-","y25":"-","y24":"-","y23":"-","sido":"경북","loc":"구미시","type":"일반고(비평준)"},{"idx":88,"rank":78,"name":"오상고","total":"3","cur":"3","grad":"0","stage":"9","students":"235","y26":"5","y25":"7","y24":"2","y23":"4","sido":"경북","loc":"구미시","type":"일반고(비평준)"},{"idx":89,"rank":78,"name":"송림고","total":"3","cur":"3","grad":"0","stage":"-","students":"239","y26":"1","y25":"1","y24":"2","y23":"-","sido":"경기","loc":"성남시","type":"일반고"},{"idx":90,"rank":78,"name":"대진고","total":"3","cur":"3","grad":"0","stage":"8","students":"253","y26":"-","y25":"2","y24":"3","y23":"-","sido":"서울","loc":"노원구","type":"일반고(과중)"},{"idx":91,"rank":78,"name":"야탑고","total":"3","cur":"3","grad":"0","stage":"-","students":"256","y26":"3","y25":"3","y24":"2","y23":"1","sido":"경기","loc":"성남시","type":"일반고(특구)"},{"idx":92,"rank":78,"name":"예일여고","total":"3","cur":"3","grad":"0","stage":"6","students":"267","y26":"3","y25":"5","y24":"2","y23":"5","sido":"서울","loc":"은평구","type":"일반고(과중)"},{"idx":93,"rank":78,"name":"능인고","total":"3","cur":"3","grad":"0","stage":"-","students":"269","y26":"2","y25":"0","y24":"-","y23":"3","sido":"대구","loc":"수성구","type":"일반고(특구)"},{"idx":94,"rank":78,"name":"대구남산고","total":"3","cur":"3","grad":"0","stage":"-","students":"271","y26":"-","y25":"1","y24":"-","y23":"1","sido":"대구","loc":"수성구","type":"일반고"},{"idx":95,"rank":78,"name":"동덕여고","total":"3","cur":"3","grad":"0","stage":"4","students":"286","y26":"3","y25":"0","y24":"0","y23":"-","sido":"서울","loc":"서초구","type":"일반고"},{"idx":96,"rank":78,"name":"북일고","total":"3","cur":"3","grad":"0","stage":"16","students":"307","y26":"9","y25":"10","y24":"10","y23":"13","sido":"충남","loc":"천안시","type":"자사고(전국)"},{"idx":97,"rank":78,"name":"김포고","total":"3","cur":"2","grad":"1","stage":"11","students":"321","y26":"4","y25":"-","y24":"-","y23":"-","sido":"경기","loc":"김포시","type":"자공고(비평준)"},{"idx":98,"rank":78,"name":"세마고","total":"3","cur":"3","grad":"0","stage":"-","students":"328","y26":"-","y25":"0","y24":"-","y23":"1","sido":"경기","loc":"오산시","type":"일반고(비평준)"},{"idx":99,"rank":78,"name":"병점고","total":"3","cur":"3","grad":"0","stage":"-","students":"334","y26":"-","y25":"-","y24":"-","y23":"-","sido":"경기","loc":"화성시","type":"일반고(비평준)"},{"idx":100,"rank":78,"name":"수리고","total":"3","cur":"3","grad":"0","stage":"-","students":"350","y26":"-","y25":"-","y24":"-","y23":"-","sido":"경기","loc":"군포시","type":"일반고"},{"idx":101,"rank":78,"name":"창현고","total":"3","cur":"3","grad":"0","stage":"5","students":"353","y26":"3","y25":"3","y24":"2","y23":"-","sido":"경기","loc":"수원시","type":"일반고"},{"idx":102,"rank":78,"name":"천안고","total":"3","cur":"3","grad":"0","stage":"5","students":"355","y26":"1","y25":"0","y24":"5","y23":"3","sido":"충남","loc":"천안시","type":"일반고"},{"idx":103,"rank":78,"name":"오현고","total":"3","cur":"3","grad":"0","stage":"7","students":"364","y26":"6","y25":"4","y24":"3","y23":"3","sido":"제주","loc":"제주시","type":"일반고"},{"idx":104,"rank":78,"name":"신봉고","total":"3","cur":"3","grad":"0","stage":"-","students":"376","y26":"1","y25":"2","y24":"4","y23":"-","sido":"경기","loc":"용인시","type":"일반고"},{"idx":105,"rank":78,"name":"광문고","total":"3","cur":"-","grad":"-","stage":"8","students":"401","y26":"-","y25":"1","y24":"-","y23":"-","sido":"서울","loc":"강동구","type":"일반고"},{"idx":106,"rank":78,"name":"휘문고","total":"3","cur":"3","grad":"0","stage":"13","students":"416","y26":"5","y25":"1","y24":"3","y23":"5","sido":"서울","loc":"강남구","type":"자사고(광역, 특구)"},{"idx":107,"rank":78,"name":"진명여고","total":"3","cur":"2","grad":"1","stage":"-","students":"449","y26":"3","y25":"0","y24":"2","y23":"1","sido":"서울","loc":"양천구","type":"일반고(특구)"}];
+      var DATA = [{"idx":0,"rank":1,"name":"대원외고","total":"29","cur":"27","grad":"2","stage":"45","students":"254","y26":"28","y25":"29","y24":"24","y23":"28","sido":"서울","loc":"광진구","type":"외고"},{"idx":1,"rank":2,"name":"하나고","total":"22","cur":"22","grad":"0","stage":"31","students":"208","y26":"20","y25":"25","y24":"29","y23":"42","sido":"서울","loc":"은평구","type":"자사고(전국)"},{"idx":2,"rank":3,"name":"한영외고","total":"21","cur":"21","grad":"0","stage":"23","students":"224","y26":"17","y25":"10","y24":"21","y23":"19","sido":"서울","loc":"강동구","type":"외고"},{"idx":3,"rank":3,"name":"충남삼성고","total":"21","cur":"21","grad":"0","stage":"30","students":"360","y26":"15","y25":"14","y24":"13","y23":"14","sido":"충남","loc":"아산시","type":"자사고(광역)"},{"idx":4,"rank":5,"name":"명덕외고","total":"19","cur":"18","grad":"1","stage":"26","students":"240","y26":"17","y25":"17","y24":"22","y23":"14","sido":"서울","loc":"강서구","type":"외고"},{"idx":5,"rank":6,"name":"선덕고","total":"16","cur":"15","grad":"1","stage":"25","students":"376","y26":"8","y25":"-","y24":"18","y23":"8","sido":"서울","loc":"도봉구","type":"자사고(광역)"},{"idx":6,"rank":7,"name":"대일외고","total":"15","cur":"15","grad":"-","stage":"24","students":"236","y26":"17","y25":"24","y24":"14","y23":"25","sido":"서울","loc":"성북구","type":"외고"},{"idx":7,"rank":8,"name":"한민고","total":"14","cur":"14","grad":"0","stage":"28","students":"346","y26":"9","y25":"8","y24":"15","y23":"12","sido":"경기","loc":"파주시","type":"일반고(비평준)"},{"idx":8,"rank":9,"name":"안양외고","total":"13","cur":"13","grad":"0","stage":"19","students":"237","y26":"9","y25":"11","y24":"15","y23":"14","sido":"경기","loc":"안양시","type":"외고"},{"idx":9,"rank":10,"name":"대전대성고","total":"12","cur":"12","grad":"0","stage":"21","students":"324","y26":"5","y25":"8","y24":"7","y23":"5","sido":"대전","loc":"중구","type":"자사고(광역)"},{"idx":10,"rank":11,"name":"과천외고","total":"11","cur":"10","grad":"1","stage":"19","students":"222","y26":"8","y25":"11","y24":"9","y23":"11","sido":"경기","loc":"과천시","type":"외고"},{"idx":11,"rank":11,"name":"고양외고","total":"11","cur":"11","grad":"0","stage":"22","students":"232","y26":"16","y25":"15","y24":"15","y23":"10","sido":"경기","loc":"고양시","type":"외고"},{"idx":12,"rank":11,"name":"포항제철고","total":"11","cur":"11","grad":"0","stage":"19","students":"284","y26":"8","y25":"7","y24":"7","y23":"13","sido":"경북","loc":"포항시","type":"자사고(전국)"},{"idx":13,"rank":11,"name":"이화여고","total":"11","cur":"11","grad":"-","stage":"18","students":"398","y26":"9","y25":"-","y24":"7","y23":"5","sido":"서울","loc":"중구","type":"자사고(광역)"},{"idx":14,"rank":15,"name":"단대부고","total":"10","cur":"10","grad":"-","stage":"22","students":"385","y26":"4","y25":"5","y24":"3","y23":"6","sido":"서울","loc":"강남구","type":"일반고(특구)"},{"idx":15,"rank":15,"name":"상문고","total":"10","cur":"10","grad":"0","stage":"18","students":"423","y26":"8","y25":"9","y24":"6","y23":"5","sido":"서울","loc":"서초구","type":"일반고(특구)"},{"idx":16,"rank":17,"name":"민사고","total":"9","cur":"9","grad":"0","stage":"18","students":"145","y26":"16","y25":"17","y24":"22","y23":"22","sido":"강원","loc":"횡성군","type":"자사고(전국)"},{"idx":17,"rank":17,"name":"고양국제고","total":"9","cur":"9","grad":"-","stage":"11","students":"189","y26":"13","y25":"17","y24":"13","y23":"14","sido":"경기","loc":"고양시","type":"국제고"},{"idx":18,"rank":19,"name":"청심국제고","total":"8","cur":"7","grad":"1","stage":"19","students":"123","y26":"7","y25":"6","y24":"9","y23":"7","sido":"경기","loc":"가평군","type":"국제고"},{"idx":19,"rank":19,"name":"동탄국제고","total":"8","cur":"8","grad":"0","stage":"11","students":"190","y26":"16","y25":"5","y24":"10","y23":"8","sido":"경기","loc":"화성시","type":"국제고"},{"idx":20,"rank":19,"name":"성남외고","total":"8","cur":"7","grad":"1","stage":"-","students":"191","y26":"7","y25":"-","y24":"10","y23":"8","sido":"경기","loc":"성남시","type":"외고"},{"idx":21,"rank":19,"name":"청원고","total":"8","cur":"8","grad":"0","stage":"16","students":"201","y26":"7","y25":"7","y24":"10","y23":"3","sido":"충북","loc":"청주시","type":"자공고(비평준)"},{"idx":22,"rank":19,"name":"인천포스코고","total":"8","cur":"7","grad":"1","stage":"16","students":"234","y26":"3","y25":"7*","y24":"7*","y23":"12","sido":"인천","loc":"연수구","type":"자사고(광역)","note":"’24·’25는 수시 최종(추합 포함) 기준 *"},{"idx":23,"rank":19,"name":"영동고","total":"8","cur":"8","grad":"0","stage":"14","students":"282","y26":"7","y25":"0","y24":"2","y23":"8","sido":"서울","loc":"강남구","type":"일반고(특구)"},{"idx":24,"rank":19,"name":"대전고","total":"8","cur":"8","grad":"0","stage":"11","students":"300","y26":"8","y25":"4","y24":"13","y23":"8","sido":"대전","loc":"중구","type":"자공고"},{"idx":25,"rank":19,"name":"신일고","total":"8","cur":"8","grad":"0","stage":"13","students":"307","y26":"6","y25":"5","y24":"3","y23":"3","sido":"서울","loc":"강북구","type":"자사고(광역)"},{"idx":26,"rank":19,"name":"상산고","total":"8","cur":"8","grad":"0","stage":"15","students":"338","y26":"3","y25":"5","y24":"3","y23":"-","sido":"전북","loc":"전주시","type":"자사고(전국)"},{"idx":27,"rank":19,"name":"서울고","total":"8","cur":"8","grad":"0","stage":"-","students":"414","y26":"-","y25":"-","y24":"-","y23":"-","sido":"서울","loc":"서초구","type":"일반고(특구)"},{"idx":28,"rank":19,"name":"동화고","total":"8","cur":"8","grad":"-","stage":"17","students":"458","y26":"-","y25":"8","y24":"6","y23":"6","sido":"경기","loc":"남양주시","type":"일반고(비평준)"},{"idx":29,"rank":30,"name":"경희고","total":"7","cur":"7","grad":"0","stage":"12","students":"225","y26":"7","y25":"4","y24":"3","y23":"5","sido":"서울","loc":"동대문구","type":"자사고(광역)"},{"idx":30,"rank":30,"name":"양서고","total":"7","cur":"7","grad":"-","stage":"15","students":"246","y26":"-","y25":"-","y24":"-","y23":"-","sido":"경기","loc":"양평군","type":"일반고(비평준)"},{"idx":31,"rank":30,"name":"보인고","total":"7","cur":"7","grad":"0","stage":"13","students":"348","y26":"4","y25":"7","y24":"6","y23":"4","sido":"서울","loc":"송파구","type":"자사고(광역)"},{"idx":32,"rank":30,"name":"세화여고","total":"7","cur":"7","grad":"0","stage":"15","students":"358","y26":"6","y25":"6","y24":"3","y23":"5","sido":"서울","loc":"서초구","type":"자사고(광역, 특구)"},{"idx":33,"rank":34,"name":"반포고","total":"6","cur":"6","grad":"0","stage":"-","students":"274","y26":"2","y25":"3","y24":"4","y23":"5","sido":"서울","loc":"서초구","type":"일반고(특구)"},{"idx":34,"rank":34,"name":"진선여고","total":"6","cur":"6","grad":"0","stage":"8","students":"293","y26":"4","y25":"2","y24":"-","y23":"1","sido":"서울","loc":"강남구","type":"일반고(특구)"},{"idx":35,"rank":34,"name":"중대부고","total":"6","cur":"6","grad":"0","stage":"11","students":"327","y26":"3","y25":"5","y24":"3","y23":"-","sido":"서울","loc":"강남구","type":"일반고(특구)"},{"idx":36,"rank":34,"name":"운정고","total":"6","cur":"6","grad":"0","stage":"15","students":"400","y26":"8","y25":"8","y24":"6","y23":"3","sido":"경기","loc":"파주시","type":"자공고(비평준)"},{"idx":37,"rank":34,"name":"한영고","total":"6","cur":"6","grad":"0","stage":"10","students":"412","y26":"3","y25":"0","y24":"5","y23":"5","sido":"서울","loc":"강동구","type":"일반고"},{"idx":38,"rank":39,"name":"대구국제고","total":"5","cur":"5","grad":"0","stage":"-","students":"102","y26":"2","y25":"5","y24":"4","y23":"-","sido":"대구","loc":"북구","type":"국제고"},{"idx":39,"rank":39,"name":"국립공주사대부고","total":"5","cur":"5","grad":"0","stage":"13","students":"150","y26":"4","y25":"2","y24":"7","y23":"13","sido":"충남","loc":"공주시","type":"자율학교(전국)"},{"idx":40,"rank":39,"name":"김포외고","total":"5","cur":"5","grad":"0","stage":"-","students":"179","y26":"5","y25":"4","y24":"-","y23":"4","sido":"경기","loc":"김포시","type":"외고"},{"idx":41,"rank":39,"name":"고려고","total":"5","cur":"5","grad":"-","stage":"8","students":"187","y26":"2","y25":"3","y24":"4","y23":"4","sido":"광주","loc":"북구","type":"일반고"},{"idx":42,"rank":39,"name":"대광고","total":"5","cur":"5","grad":"0","stage":"-","students":"-","y26":"1","y25":"-","y24":"-","y23":"-","sido":"서울","loc":"동대문구","type":"자사고(광역)"},{"idx":43,"rank":39,"name":"광주서석고","total":"5","cur":"5","grad":"0","stage":"5","students":"218","y26":"-","y25":"-","y24":"-","y23":"-","sido":"광주","loc":"서구","type":"일반고"},{"idx":44,"rank":39,"name":"김천고","total":"5","cur":"5","grad":"0","stage":"11","students":"229","y26":"6","y25":"7","y24":"9","y23":"7","sido":"경북","loc":"김천시","type":"자사고(전국)"},{"idx":45,"rank":39,"name":"부산외고","total":"5","cur":"5","grad":"0","stage":"16","students":"239","y26":"-","y25":"14","y24":"10","y23":"6","sido":"부산","loc":"연제구","type":"외고"},{"idx":46,"rank":39,"name":"대전외고","total":"5","cur":"5","grad":"0","stage":"-","students":"252","y26":"7","y25":"13","y24":"8","y23":"8","sido":"대전","loc":"서구","type":"외고"},{"idx":47,"rank":39,"name":"영복여고","total":"5","cur":"5","grad":"0","stage":"-","students":"270","y26":"-","y25":"2","y24":"4","y23":"-","sido":"경기","loc":"수원시","type":"일반고"},{"idx":48,"rank":39,"name":"중앙고","total":"5","cur":"5","grad":"0","stage":"-","students":"291","y26":"1","y25":"2","y24":"5","y23":"4","sido":"서울","loc":"종로구","type":"자사고(광역)"},{"idx":49,"rank":39,"name":"경산여고","total":"5","cur":"5","grad":"0","stage":"-","students":"295","y26":"3","y25":"3","y24":"5","y23":"-","sido":"경북","loc":"경산시","type":"일반고(비평준)"},{"idx":50,"rank":39,"name":"대전대신고","total":"5","cur":"-","grad":"-","stage":"14","students":"333","y26":"8","y25":"7","y24":"6","y23":"3","sido":"대전","loc":"서구","type":"자사고(광역)"},{"idx":51,"rank":39,"name":"중동고","total":"5","cur":"5","grad":"0","stage":"7","students":"364","y26":"10","y25":"3","y24":"6","y23":"2","sido":"서울","loc":"강남구","type":"자사고(광역, 특구)"},{"idx":52,"rank":39,"name":"남녕고","total":"5","cur":"5","grad":"0","stage":"-","students":"397","y26":"3","y25":"4","y24":"4","y23":"4","sido":"제주","loc":"제주시","type":"일반고"},{"idx":53,"rank":39,"name":"배재고","total":"5","cur":"5","grad":"0","stage":"19","students":"430","y26":"8","y25":"11","y24":"9","y23":"6","sido":"서울","loc":"강동구","type":"자사고(광역)"},{"idx":54,"rank":55,"name":"남해해성고","total":"4","cur":"4","grad":"0","stage":"9","students":"85","y26":"-","y25":"3","y24":"7","y23":"8","sido":"경남","loc":"남해군","type":"자율학교(전국)"},{"idx":55,"rank":55,"name":"인천국제고","total":"4","cur":"4","grad":"0","stage":"10","students":"125","y26":"8","y25":"6","y24":"11","y23":"7","sido":"인천","loc":"중구","type":"국제고"},{"idx":56,"rank":55,"name":"한일고","total":"4","cur":"4","grad":"0","stage":"8","students":"127","y26":"-","y25":"5","y24":"3","y23":"7","sido":"충남","loc":"공주시","type":"자율학교(전국)"},{"idx":57,"rank":55,"name":"이화외고","total":"4","cur":"4","grad":"0","stage":"-","students":"129","y26":"-","y25":"4","y24":"3","y23":"-","sido":"서울","loc":"중구","type":"외고"},{"idx":58,"rank":55,"name":"포항동성고","total":"4","cur":"4","grad":"0","stage":"9","students":"154","y26":"2","y25":"3","y24":"4","y23":"-","sido":"경북","loc":"포항시","type":"일반고(비평준)"},{"idx":59,"rank":55,"name":"능주고","total":"4","cur":"4","grad":"0","stage":"4","students":"156","y26":"2","y25":"2","y24":"3","y23":"3","sido":"전남","loc":"화순군","type":"일반고(비평준)"},{"idx":60,"rank":55,"name":"거창대성고","total":"4","cur":"4","grad":"0","stage":"10","students":"159","y26":"5","y25":"1","y24":"5","y23":"6","sido":"경남","loc":"거창군","type":"자율학교(전국)"},{"idx":61,"rank":55,"name":"경남외고","total":"4","cur":"4","grad":"0","stage":"-","students":"186","y26":"3","y25":"4","y24":"-","y23":"2","sido":"경남","loc":"양산시","type":"외고"},{"idx":62,"rank":55,"name":"선일여고","total":"4","cur":"4","grad":"0","stage":"-","students":"193","y26":"2","y25":"3","y24":"-","y23":"-","sido":"서울","loc":"은평구","type":"일반고"},{"idx":63,"rank":55,"name":"계성고","total":"4","cur":"4","grad":"0","stage":"-","students":"217","y26":"1","y25":"-","y24":"2","y23":"2","sido":"대구","loc":"서구","type":"자사고(광역)"},{"idx":64,"rank":55,"name":"대성고","total":"4","cur":"4","grad":"0","stage":"11","students":"222","y26":"3","y25":"1","y24":"2","y23":"2","sido":"서울","loc":"은평구","type":"일반고"},{"idx":65,"rank":55,"name":"은광여고","total":"4","cur":"4","grad":"0","stage":"5","students":"229","y26":"3","y25":"3","y24":"2","y23":"-","sido":"서울","loc":"강남구","type":"일반고(특구)"},{"idx":66,"rank":55,"name":"충남고","total":"4","cur":"4","grad":"0","stage":"-","students":"294","y26":"4","y25":"2","y24":"3","y23":"3","sido":"대전","loc":"서구","type":"자공고"},{"idx":67,"rank":55,"name":"유신고","total":"4","cur":"4","grad":"0","stage":"10","students":"295","y26":"4","y25":"3","y24":"-","y23":"-","sido":"경기","loc":"수원시","type":"일반고"},{"idx":68,"rank":55,"name":"숭덕여고","total":"4","cur":"4","grad":"0","stage":"5","students":"298","y26":"1","y25":"3","y24":"4","y23":"-","sido":"인천","loc":"남동구","type":"일반고"},{"idx":69,"rank":55,"name":"한대부고","total":"4","cur":"4","grad":"0","stage":"-","students":"304","y26":"-","y25":"0","y24":"4","y23":"6","sido":"서울","loc":"성동구","type":"자사고(광역)"},{"idx":70,"rank":55,"name":"분당대진고","total":"4","cur":"4","grad":"0","stage":"10","students":"308","y26":"2","y25":"6","y24":"4","y23":"-","sido":"경기","loc":"성남시","type":"일반고(특구)"},{"idx":71,"rank":55,"name":"중산고","total":"4","cur":"4","grad":"0","stage":"10","students":"309","y26":"3","y25":"6","y24":"3","y23":"2","sido":"서울","loc":"강남구","type":"일반고(특구)"},{"idx":72,"rank":55,"name":"화성고","total":"4","cur":"4","grad":"0","stage":"14","students":"309","y26":"5","y25":"5","y24":"3","y23":"-","sido":"경기","loc":"화성시","type":"일반고(비평준)"},{"idx":73,"rank":55,"name":"양정고","total":"4","cur":"4","grad":"0","stage":"8","students":"340","y26":"1","y25":"1","y24":"4","y23":"3","sido":"서울","loc":"양천구","type":"자사고(광역, 특구)"},{"idx":74,"rank":55,"name":"세화고","total":"4","cur":"4","grad":"0","stage":"14","students":"350","y26":"5","y25":"2","y24":"7","y23":"6","sido":"서울","loc":"서초구","type":"자사고(광역, 특구)"},{"idx":75,"rank":55,"name":"용인홍천고","total":"4","cur":"4","grad":"0","stage":"10","students":"380","y26":"4","y25":"2","y24":"-","y23":"-","sido":"경기","loc":"용인시","type":"일반고"},{"idx":76,"rank":55,"name":"제주제일고","total":"4","cur":"4","grad":"0","stage":"10","students":"393","y26":"6","y25":"7","y24":"-","y23":"1","sido":"제주","loc":"제주시","type":"일반고"},{"idx":77,"rank":55,"name":"숙명여고","total":"4","cur":"4","grad":"0","stage":"11","students":"419","y26":"4","y25":"3","y24":"7","y23":"6","sido":"서울","loc":"강남구","type":"일반고(특구)"},{"idx":78,"rank":79,"name":"충북과고","total":"3","cur":"3","grad":"0","stage":"-","students":"55","y26":"2","y25":"4","y24":"2","y23":"4","sido":"충북","loc":"청주시","type":"과고"},{"idx":79,"rank":79,"name":"경산과고","total":"3","cur":"3","grad":"0","stage":"-","students":"61","y26":"3","y25":"2","y24":"-","y23":"2","sido":"경북","loc":"경산시","type":"과고"},{"idx":80,"rank":79,"name":"창녕옥야고","total":"3","cur":"3","grad":"0","stage":"-","students":"89","y26":"3","y25":"1","y24":"2","y23":"-","sido":"경남","loc":"창녕군","type":"일반고(비평준)"},{"idx":81,"rank":79,"name":"풍산고","total":"3","cur":"3","grad":"0","stage":"6","students":"90","y26":"4","y25":"3","y24":"1","y23":"-","sido":"경북","loc":"안동시","type":"자율학교(전국)"},{"idx":82,"rank":79,"name":"성주여고","total":"3","cur":"3","grad":"0","stage":"-","students":"96","y26":"-","y25":"2","y24":"-","y23":"-","sido":"경북","loc":"성주군","type":"일반고(비평준)"},{"idx":83,"rank":79,"name":"해룡고","total":"3","cur":"3","grad":"0","stage":"3","students":"145","y26":"3","y25":"4","y24":"2","y23":"-","sido":"전남","loc":"영광군","type":"일반고(비평준)"},{"idx":84,"rank":79,"name":"충주고","total":"3","cur":"3","grad":"0","stage":"-","students":"193","y26":"1","y25":"0","y24":"1","y23":"3","sido":"충북","loc":"충주시","type":"자공고(비평준)"},{"idx":85,"rank":79,"name":"서대전고","total":"3","cur":"3","grad":"0","stage":"-","students":"194","y26":"3","y25":"1","y24":"3","y23":"-","sido":"대전","loc":"서구","type":"일반고"},{"idx":86,"rank":79,"name":"경신고","total":"3","cur":"3","grad":"-","stage":"7","students":"201","y26":"3","y25":"-","y24":"2","y23":"2","sido":"대구","loc":"수성구","type":"일반고(특구)"},{"idx":87,"rank":79,"name":"정화여고","total":"3","cur":"3","grad":"0","stage":"5","students":"227","y26":"2","y25":"1","y24":"-","y23":"-","sido":"대구","loc":"수성구","type":"일반고"},{"idx":88,"rank":79,"name":"경구고","total":"3","cur":"3","grad":"0","stage":"-","students":"-","y26":"-","y25":"-","y24":"-","y23":"-","sido":"경북","loc":"구미시","type":"일반고(비평준)"},{"idx":89,"rank":79,"name":"현일고","total":"3","cur":"3","grad":"0","stage":"-","students":"227","y26":"-","y25":"-","y24":"-","y23":"-","sido":"경북","loc":"구미시","type":"일반고(비평준)"},{"idx":90,"rank":79,"name":"오상고","total":"3","cur":"3","grad":"0","stage":"9","students":"235","y26":"5","y25":"7","y24":"2","y23":"4","sido":"경북","loc":"구미시","type":"일반고(비평준)"},{"idx":91,"rank":79,"name":"송림고","total":"3","cur":"3","grad":"0","stage":"-","students":"239","y26":"1","y25":"1","y24":"2","y23":"-","sido":"경기","loc":"성남시","type":"일반고"},{"idx":92,"rank":79,"name":"대진고","total":"3","cur":"3","grad":"0","stage":"8","students":"253","y26":"-","y25":"2","y24":"3","y23":"-","sido":"서울","loc":"노원구","type":"일반고(과중)"},{"idx":93,"rank":79,"name":"야탑고","total":"3","cur":"3","grad":"0","stage":"-","students":"256","y26":"3","y25":"3","y24":"2","y23":"1","sido":"경기","loc":"성남시","type":"일반고(특구)"},{"idx":94,"rank":79,"name":"예일여고","total":"3","cur":"3","grad":"0","stage":"6","students":"267","y26":"3","y25":"5","y24":"2","y23":"5","sido":"서울","loc":"은평구","type":"일반고(과중)"},{"idx":95,"rank":79,"name":"능인고","total":"3","cur":"3","grad":"0","stage":"-","students":"269","y26":"2","y25":"0","y24":"-","y23":"3","sido":"대구","loc":"수성구","type":"일반고(특구)"},{"idx":96,"rank":79,"name":"대구남산고","total":"3","cur":"3","grad":"0","stage":"-","students":"271","y26":"-","y25":"1","y24":"-","y23":"1","sido":"대구","loc":"수성구","type":"일반고"},{"idx":97,"rank":79,"name":"동덕여고","total":"3","cur":"3","grad":"0","stage":"4","students":"286","y26":"3","y25":"0","y24":"0","y23":"-","sido":"서울","loc":"서초구","type":"일반고"},{"idx":98,"rank":79,"name":"북일고","total":"3","cur":"3","grad":"0","stage":"16","students":"307","y26":"9","y25":"10","y24":"10","y23":"13","sido":"충남","loc":"천안시","type":"자사고(전국)"},{"idx":99,"rank":79,"name":"김포고","total":"3","cur":"2","grad":"1","stage":"11","students":"321","y26":"4","y25":"-","y24":"-","y23":"-","sido":"경기","loc":"김포시","type":"자공고(비평준)"},{"idx":100,"rank":79,"name":"세마고","total":"3","cur":"3","grad":"0","stage":"-","students":"328","y26":"-","y25":"0","y24":"-","y23":"1","sido":"경기","loc":"오산시","type":"일반고(비평준)"},{"idx":101,"rank":79,"name":"병점고","total":"3","cur":"3","grad":"0","stage":"-","students":"334","y26":"-","y25":"-","y24":"-","y23":"-","sido":"경기","loc":"화성시","type":"일반고(비평준)"},{"idx":102,"rank":79,"name":"수리고","total":"3","cur":"3","grad":"0","stage":"-","students":"350","y26":"-","y25":"-","y24":"-","y23":"-","sido":"경기","loc":"군포시","type":"일반고"},{"idx":103,"rank":79,"name":"창현고","total":"3","cur":"3","grad":"0","stage":"5","students":"353","y26":"3","y25":"3","y24":"2","y23":"-","sido":"경기","loc":"수원시","type":"일반고"},{"idx":104,"rank":79,"name":"천안고","total":"3","cur":"3","grad":"0","stage":"5","students":"355","y26":"1","y25":"0","y24":"5","y23":"3","sido":"충남","loc":"천안시","type":"일반고"},{"idx":105,"rank":79,"name":"오현고","total":"3","cur":"3","grad":"0","stage":"7","students":"364","y26":"6","y25":"4","y24":"3","y23":"3","sido":"제주","loc":"제주시","type":"일반고"},{"idx":106,"rank":79,"name":"신봉고","total":"3","cur":"3","grad":"0","stage":"-","students":"376","y26":"1","y25":"2","y24":"4","y23":"-","sido":"경기","loc":"용인시","type":"일반고"},{"idx":107,"rank":79,"name":"광문고","total":"3","cur":"-","grad":"-","stage":"8","students":"401","y26":"-","y25":"1","y24":"-","y23":"-","sido":"서울","loc":"강동구","type":"일반고"},{"idx":108,"rank":79,"name":"휘문고","total":"3","cur":"3","grad":"0","stage":"13","students":"416","y26":"5","y25":"1","y24":"3","y23":"5","sido":"서울","loc":"강남구","type":"자사고(광역, 특구)"},{"idx":109,"rank":79,"name":"진명여고","total":"3","cur":"2","grad":"1","stage":"-","students":"449","y26":"3","y25":"0","y24":"2","y23":"1","sido":"서울","loc":"양천구","type":"일반고(특구)"}];
       var MAXV = 42; /* 막대 기준: 전 연도 최댓값(하나고 2023년 42명) */
 
       var listEl = document.getElementById('list');
@@ -713,7 +1028,7 @@
         emptyEl.classList.toggle('show', rows.length === 0);
         countNum.textContent = rows.length;
         var filtered = q || sido || type;
-        countNote.textContent = filtered ? '(전체 108개교 중)' : '';
+        countNote.textContent = filtered ? '(전체 110개교 중)' : '';
         resetBtn.classList.toggle('show', !!(filtered || sort !== 'rank'));
         clearBtn.classList.toggle('show', !!qEl.value);
       }
@@ -1467,6 +1782,433 @@
         var g = e.target.closest ? e.target.closest('.bar-g') : null;
         if (g) { e.preventDefault(); selectBar(parseInt(g.getAttribute('data-idx'), 10), true); }
       });
+
+      /* ---------- 고교 유형별 (서울대 입학본부 보도자료 [표 4]) ---------- */
+      /* 보도자료의 특성화고·검정고시·기타(외국고 등)는 '기타'로 합쳤다 */
+      var TYPE_NAMES = ['일반고', '자공고', '자사고', '과학고', '영재고', '외국어고',
+        '국제고', '예술/체육고', '기타'];
+      var TRACK_NAMES = ['지역균형', '일반전형', '기회균형(사회통합)'];
+      /* 전형 순서: 지역균형, 일반전형, 기회균형(사회통합), 계. 칸은 [인원, %], null은 원문 '-' */
+      var TYPE_DATA = {
+        '2027': {
+          totals: [523, 1534, 180, 2237],
+          rows: [
+            [[495,94.6],[14,2.7],[13,2.5],[0,0.0],[0,0.0],[0,0.0],[0,0.0],[1,0.2],[0,0.0]],
+            [[468,30.5],[31,2.0],[213,13.9],[107,7.0],[386,25.2],[175,11.4],[55,3.6],[82,5.3],[17,1.1]],
+            [[144,80.0],[7,3.9],[14,7.8],[0,0.0],[5,2.8],[3,1.7],[0,0.0],[3,1.7],[4,2.2]],
+            [[1107,49.5],[52,2.3],[240,10.7],[107,4.8],[391,17.5],[178,8.0],[55,2.5],[86,3.8],[21,0.9]]
+          ]
+        },
+        '2026': {
+          totals: [508, 1518, 178, 2204],
+          rows: [
+            [[475,93.5],[16,3.1],[17,3.3],null,null,null,null,null,null],
+            [[430,28.3],[16,1.1],[192,12.6],[111,7.3],[429,28.3],[180,11.9],[62,4.1],[87,5.7],[11,0.7]],
+            [[153,86.0],[7,3.9],[8,4.5],null,null,null,[3,1.7],[3,1.7],[4,2.2]],
+            [[1058,48.0],[39,1.8],[217,9.8],[111,5.0],[429,19.5],[180,8.2],[65,2.9],[90,4.1],[15,0.7]]
+          ]
+        },
+        '2025': {
+          totals: [501, 1503, 176, 2180],
+          rows: [
+            [[469,93.6],[12,2.4],[17,3.4],null,null,null,null,[3,0.6],null],
+            [[439,29.2],[22,1.5],[184,12.2],[136,9.0],[372,24.8],[200,13.3],[51,3.4],[86,5.7],[13,0.9]],
+            [[140,79.5],[9,5.1],[12,6.8],[4,2.3],[1,0.6],[2,1.1],[2,1.1],[2,1.1],[4,2.3]],
+            [[1048,48.1],[43,2.0],[213,9.8],[140,6.4],[373,17.1],[202,9.3],[53,2.4],[91,4.2],[17,0.8]]
+          ]
+        }
+      };
+
+      var typeOverlay = document.getElementById('typeOverlay');
+      var typeEntry = document.getElementById('typeEntry');
+      var typeClose = document.getElementById('typeClose');
+      var typeList = document.getElementById('typeList');
+      var typeTotals = document.getElementById('typeTotals');
+      var typeYearTitle = document.getElementById('typeYearTitle');
+      var typeYear = '2027';
+
+      function fmtNum(n) { return n.toLocaleString('ko-KR'); }
+
+      function renderTypes() {
+        var d = TYPE_DATA[typeYear];
+        typeYearTitle.textContent = typeYear + '학년도 · 전체 ' + fmtNum(d.totals[3]) + '명';
+        typeTotals.innerHTML = TRACK_NAMES.map(function (name, i) {
+          return '<div class="tt"><span>' + name + '</span><strong>' +
+            fmtNum(d.totals[i]) + '<span class="unit">명</span></strong></div>';
+        }).join('');
+        typeList.innerHTML = TYPE_NAMES.map(function (name, ti) {
+          var total = d.rows[3][ti];
+          var cells = TRACK_NAMES.map(function (track, ri) {
+            var c = d.rows[ri][ti];
+            if (!c) return '<div><dt>' + track + '</dt><dd class="na">-</dd></div>';
+            return '<div><dt>' + track + '</dt><dd>' + fmtNum(c[0]) +
+              '<span class="p">' + c[1].toFixed(1) + '%</span></dd></div>';
+          }).join('');
+          /* 막대 길이는 전체 합격생 대비 비율(%) 그대로 — 일반고 49.5%면 절반쯤 찬다 */
+          var width = total[1];
+          return '<article class="type-card' + (ti === 0 ? ' major' : '') + '">' +
+            '<div class="tc-top"><h4>' + name + '</h4>' +
+            '<div class="tc-total"><strong>' + fmtNum(total[0]) + '</strong>' +
+            '<span class="unit">명</span><span class="pct">' + total[1].toFixed(1) + '%</span></div></div>' +
+            '<div class="tc-bar" aria-hidden="true"><i style="width:' + width.toFixed(1) + '%"></i></div>' +
+            '<dl class="tc-rows">' + cells + '</dl></article>';
+        }).join('');
+      }
+
+      /* 2025~2027 한눈에: 전체는 꺾은선(500~1,000명·20~45% 생략).
+         유형을 누르면 꺾은선에서 그 유형만 진하게·나머지는 옅게 표시되고,
+         꺾은선 아래에 그 유형 막대그래프가 나타난다. 빈 바탕을 누르면 전체가 다시 보인다. */
+      var trendChart = document.getElementById('trendChart');
+      var trendReadout = document.getElementById('trendReadout');
+      var trendTotals = document.getElementById('trendTotals');
+      var trendMode = 'count';
+      var trendSel = null;
+      var trendBarAnimate = false;
+      var TREND_YEARS = ['2025', '2026', '2027'];
+      var TREND_SHORT = ['일반고', '자공고', '자사고', '과학고', '영재고', '외국어고',
+        '국제고', '예술/체육고', '기타'];
+      var TREND_COLORS = ['#e8a90c', '#a9713f', '#e4572e', '#7b5ea7', '#3f7fbf', '#15917b',
+        '#5da24a', '#d6417a', '#9aa3ad'];
+
+      function trendCell(year, ti) {
+        var c = TYPE_DATA[year].rows[3][ti];
+        return trendMode === 'count' ? c[0] : c[1];
+      }
+      function trendFmt(v) {
+        return trendMode === 'count' ? fmtNum(v) + '명' : v.toFixed(1) + '%';
+      }
+      function trendOrder() {
+        return TYPE_NAMES.map(function (_, ti) { return ti; }).sort(function (a, b) {
+          return TYPE_DATA['2027'].rows[3][b][0] - TYPE_DATA['2027'].rows[3][a][0];
+        });
+      }
+
+      function trendReadoutHtml() {
+        /* 유형을 선택해 상세 막대그래프가 뜨면 그 아래 설명 문구는 표시하지 않는다 */
+        if (trendSel !== null) return '';
+        return '선이나 오른쪽 이름표를 누르면 그 유형의 막대그래프가 아래에 나옵니다.';
+      }
+
+      /* 전체 유형 꺾은선: 일반고만 있는 위쪽 구간과 나머지가 몰린 아래쪽 구간 사이를 생략한다 */
+      function trendLineSvg(W, H) {
+        var isCount = trendMode === 'count';
+        var padL = 46, padR = 118, padT = 16, padB = 34;
+        var plotW = W - padL - padR, plotH = H - padT - padB;
+        var xs = [padL + 14, padL + plotW / 2, padL + plotW - 8];
+        var order = trendOrder();
+
+        var lowMax = isCount ? 500 : 20;
+        var highMin = isCount ? 1000 : 45;
+        var highMax = isCount ? 1150 : 52;
+        var lowTicks = isCount ? [0, 100, 200, 300, 400, 500] : [0, 5, 10, 15, 20];
+        var highTicks = isCount ? [1000, 1100] : [45, 50];
+        var gapH = 30;
+        var highH = Math.round(plotH * 0.2);
+        var lowH = plotH - highH - gapH;
+        var highBottom = padT + highH;
+        var lowTop = highBottom + gapH;
+        var bottom = padT + plotH;
+        var Y = function (v) {
+          if (v <= lowMax) return lowTop + lowH * (1 - v / lowMax);
+          return padT + highH * (1 - (v - highMin) / (highMax - highMin));
+        };
+
+        var svg = '<rect class="chart-bg" x="0" y="0" width="' + W + '" height="' + H + '"' +
+          (trendSel === null ? '' :
+            ' tabindex="0" role="button" aria-label="전체 고교 유형 그래프 다시 보기"') + '/>';
+        lowTicks.concat(highTicks).forEach(function (tv) {
+          var ty = Y(tv);
+          svg += '<line class="' + (tv === 0 ? 'axis' : 'grid') + '" x1="' + padL +
+            '" x2="' + (padL + plotW) + '" y1="' + ty.toFixed(1) + '" y2="' + ty.toFixed(1) + '"/>' +
+            '<text class="ylab" x="' + (padL - 7) + '" y="' + (ty + 4).toFixed(1) + '">' +
+            (isCount ? fmtNum(tv) : tv + '%') + '</text>';
+        });
+        /* 생략 구간 표시: 옅은 띠 + 점선 경계 + 축 위 // 표시 */
+        svg += '<rect class="break-band" x="' + padL + '" y="' + highBottom.toFixed(1) +
+          '" width="' + plotW + '" height="' + gapH + '"/>' +
+          '<line class="break-edge" x1="' + padL + '" x2="' + (padL + plotW) +
+          '" y1="' + highBottom.toFixed(1) + '" y2="' + highBottom.toFixed(1) + '"/>' +
+          '<line class="break-edge" x1="' + padL + '" x2="' + (padL + plotW) +
+          '" y1="' + lowTop.toFixed(1) + '" y2="' + lowTop.toFixed(1) + '"/>' +
+          '<line class="break-mark" x1="' + (padL - 6) + '" y1="' + (lowTop - 3).toFixed(1) +
+          '" x2="' + (padL + 6) + '" y2="' + (highBottom + 3).toFixed(1) + '"/>' +
+          '<line class="break-mark" x1="' + (padL + 3) + '" y1="' + (lowTop - 3).toFixed(1) +
+          '" x2="' + (padL + 15) + '" y2="' + (highBottom + 3).toFixed(1) + '"/>' +
+          '<text class="break-label" x="' + (padL + plotW / 2).toFixed(1) + '" y="' +
+          ((highBottom + lowTop) / 2 + 4).toFixed(1) + '">' +
+          (isCount ? '500~1,000명 생략' : '20~45% 생략') + '</text>';
+        TREND_YEARS.forEach(function (y, yi) {
+          svg += '<text class="xlab" x="' + xs[yi].toFixed(1) + '" y="' + (H - 10) + '">' + y + '</text>';
+        });
+
+        /* 오른쪽 이름표(2027 값) 겹침 풀기: 아래쪽 몰린 유형들을 위아래로 편다 */
+        var labelY = {};
+        var gap = 17, prev = -Infinity;
+        order.forEach(function (ti) {
+          var ly = Math.max(Y(trendCell('2027', ti)), prev + gap);
+          labelY[ti] = ly; prev = ly;
+        });
+        if (prev > bottom) {
+          var next = bottom + gap;
+          for (var k = order.length - 1; k >= 0; k--) {
+            labelY[order[k]] = Math.min(labelY[order[k]], next - gap);
+            next = labelY[order[k]];
+          }
+        }
+
+        /* 선택한 유형은 맨 위에 그려 진한 선·값 표시가 옅어진 나머지에 가려지지 않게 한다 */
+        var drawOrder = order.filter(function (ti) { return ti !== trendSel; });
+        if (trendSel !== null) drawOrder.push(trendSel);
+        drawOrder.forEach(function (ti) {
+          var color = TREND_COLORS[ti];
+          var isSel = ti === trendSel;
+          var isDim = trendSel !== null && !isSel;
+          var pts = TREND_YEARS.map(function (y, yi) {
+            return xs[yi].toFixed(1) + ',' + Y(trendCell(y, ti)).toFixed(1);
+          }).join(' ');
+          var endY = Y(trendCell('2027', ti));
+          var ly = labelY[ti];
+          var g = '<g class="tl' + (isDim ? ' dim' : '') + (isSel ? ' sel' : '') +
+            '" data-ti="' + ti + '" tabindex="0" role="button" aria-pressed="' +
+            (isSel ? 'true' : 'false') + '" aria-label="' + TYPE_NAMES[ti] +
+            (isSel ? ' 선택됨, 아래에 막대그래프 표시 중' : ' 선택해 아래에 막대그래프 보기') + '">';
+          if (Math.abs(ly - endY) > 5) {
+            g += '<line x1="' + (xs[2] + 4).toFixed(1) + '" y1="' + endY.toFixed(1) +
+              '" x2="' + (xs[2] + 11).toFixed(1) + '" y2="' + ly.toFixed(1) +
+              '" stroke="' + color + '" stroke-width="1" opacity=".55"/>';
+          }
+          g += '<polyline points="' + pts + '" fill="none" stroke="transparent" stroke-width="20"/>' +
+            '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="' +
+            (isSel ? 3.8 : ti === 0 ? 3.6 : 2.4) +
+            '" stroke-linejoin="round" stroke-linecap="round"/>';
+          TREND_YEARS.forEach(function (y, yi) {
+            g += '<circle cx="' + xs[yi].toFixed(1) + '" cy="' + Y(trendCell(y, ti)).toFixed(1) +
+              '" r="' + (isSel ? 5 : 3.2) + '" style="fill:var(--surface)" stroke="' + color +
+              '" stroke-width="' + (isSel ? 2.8 : 2.2) + '"/>';
+            if (isSel) {
+              var py = Y(trendCell(y, ti));
+              /* 생략 띠에 닿는 값(비율 모드 영재고 등)은 점 아래에 표시해 생략 글자와 겹치지 않게 */
+              var vy = (trendCell(y, ti) <= lowMax && py - 12 < lowTop + 4) ? py + 22 : py - 12;
+              g += '<text class="pt-val" text-anchor="middle" x="' + xs[yi].toFixed(1) +
+                '" y="' + vy.toFixed(1) + '">' +
+                trendFmt(trendCell(y, ti)) + '</text>';
+            }
+          });
+          /* 이름표 자리 전체를 눌러도 선택되게 투명 영역을 깐다 */
+          g += '<rect x="' + (xs[2] + 8).toFixed(1) + '" y="' + (ly - gap / 2).toFixed(1) +
+            '" width="' + (padR - 8) + '" height="' + gap + '" fill="transparent"/>' +
+            '<text class="end-label" x="' + (xs[2] + 15).toFixed(1) + '" y="' +
+            (ly + 4.5).toFixed(1) + '">' + TREND_SHORT[ti] +
+            ' <tspan class="v">' + trendFmt(trendCell('2027', ti)) + '</tspan></text></g>';
+          svg += g;
+        });
+        return svg;
+      }
+
+      /* 선택한 유형 하나의 2025~2027 막대그래프 (꺾은선 아래에 표시) */
+      function trendBarSvg(W, H) {
+        var isCount = trendMode === 'count';
+        var ti = trendSel;
+        var padL = 46, padR = 24, padT = 46, padB = 34;
+        var plotW = W - padL - padR, plotH = H - padT - padB;
+        var bottom = padT + plotH;
+        var values = TREND_YEARS.map(function (y) { return trendCell(y, ti); });
+        var maxVal = Math.max.apply(null, values) || 1;
+        /* 4·5구간 중 상한이 최대값에 가장 가깝게 붙는 눈금을 고른다 (위쪽 빈 공간 방지) */
+        var intervals = 4, step = 1, scaleMax = Infinity;
+        [4, 5].forEach(function (n) {
+          var rawStep = maxVal / n;
+          var mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+          var norm = rawStep / mag;
+          var st = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
+          if (st * n >= maxVal * 1.05 && st * n < scaleMax) {
+            intervals = n; step = st; scaleMax = st * n;
+          }
+        });
+        if (!isFinite(scaleMax)) { intervals = 5; step = maxVal / 5; scaleMax = maxVal; }
+        var tickDecimals = 0;
+        while (tickDecimals < 3 &&
+               Math.abs(step * Math.pow(10, tickDecimals) -
+                        Math.round(step * Math.pow(10, tickDecimals))) > 1e-9) tickDecimals++;
+        var Y = function (v) { return padT + plotH - (v / scaleMax) * plotH; };
+        var yearColors = ['var(--y25)', 'var(--y26)', 'var(--y27)'];
+        var barW = Math.min(88, plotW / 3 * 0.52);
+
+        var svg = '<rect class="chart-bg" x="0" y="0" width="' + W + '" height="' + H +
+          '" tabindex="0" role="button" aria-label="전체 고교 유형 그래프 다시 보기"/>' +
+          '<circle cx="' + (padL + 6) + '" cy="20" r="6" fill="' + TREND_COLORS[ti] + '"/>' +
+          '<text class="bar-title" x="' + (padL + 20) + '" y="26">' + TYPE_NAMES[ti] +
+          (TYPE_NAMES[ti] === '기타' ?
+            ' <tspan class="bar-subtitle">(검정고시, 특성화고, 외국계 등)</tspan>' : '') +
+          '</text>';
+        for (var i = 0; i <= intervals; i++) {
+          var tv = step * i, ty = Y(tv);
+          svg += '<line class="' + (i === 0 ? 'axis' : 'grid') + '" x1="' + padL +
+            '" x2="' + (padL + plotW) + '" y1="' + ty.toFixed(1) + '" y2="' + ty.toFixed(1) + '"/>' +
+            '<text class="ylab" x="' + (padL - 7) + '" y="' + (ty + 4).toFixed(1) + '">' +
+            (isCount ? fmtNum(tv) : tv.toFixed(tickDecimals) + '%') + '</text>';
+        }
+        TREND_YEARS.forEach(function (y, yi) {
+          var cx = padL + plotW * (yi + 0.5) / 3;
+          var top = Y(values[yi]);
+          var x = cx - barW / 2, r = Math.min(8, Math.max(0, bottom - top));
+          svg += '<g class="trend-bar">' +
+            '<path d="M' + x.toFixed(1) + ' ' + bottom.toFixed(1) +
+            ' L' + x.toFixed(1) + ' ' + (top + r).toFixed(1) +
+            ' Q' + x.toFixed(1) + ' ' + top.toFixed(1) + ' ' + (x + r).toFixed(1) + ' ' + top.toFixed(1) +
+            ' L' + (x + barW - r).toFixed(1) + ' ' + top.toFixed(1) +
+            ' Q' + (x + barW).toFixed(1) + ' ' + top.toFixed(1) + ' ' + (x + barW).toFixed(1) + ' ' + (top + r).toFixed(1) +
+            ' L' + (x + barW).toFixed(1) + ' ' + bottom.toFixed(1) + ' Z" style="fill:' + yearColors[yi] + '"/>' +
+            '<text class="pt-val" text-anchor="middle" x="' + cx.toFixed(1) + '" y="' +
+            (top - 9).toFixed(1) + '">' + trendFmt(values[yi]) + '</text>' +
+            '<text class="bar-year" x="' + cx.toFixed(1) + '" y="' + (H - 10) + '">' + y + '</text></g>';
+        });
+        return svg;
+      }
+
+      function renderTrend() {
+        var isCount = trendMode === 'count';
+        trendTotals.innerHTML = '전체 합격생 ' + TREND_YEARS.map(function (y) {
+          return y + ' <strong>' + fmtNum(TYPE_DATA[y].totals[3]) + '명</strong>';
+        }).join(' → ');
+
+        var W = trendChart.clientWidth;
+        if (!W) return; /* 오버레이가 열릴 때 다시 그린다 */
+        var H = Math.max(360, Math.min(460, Math.round(W * 0.62)));
+        var lineLabel = '9개 고교 유형의 2025학년도부터 2027학년도까지 전체 합격생 ' +
+          (isCount ? '인원' : '비율') + ' 꺾은선 그래프. ' +
+          (isCount ? '500명에서 1,000명 사이는 생략했습니다. ' : '20%에서 45% 사이는 생략했습니다. ') +
+          '오른쪽 이름표는 2027학년도 값이며, 선이나 이름표를 누르면 그 유형만 진하게 표시되고 ' +
+          '나머지는 옅어지며 아래에 그 유형의 막대그래프가 나옵니다.' +
+          (trendSel === null ? '' :
+            ' 지금은 ' + TYPE_NAMES[trendSel] + '이 선택되어 있고, 꺾은선 그래프의 빈 바탕을 누르면 전체 유형이 다시 보입니다.');
+        var html =
+          '<svg class="trend-svg trend-line-svg' + (trendSel === null ? '' : ' returnable') +
+          '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + lineLabel + '">' +
+          trendLineSvg(W, H) + '</svg>';
+        if (trendSel !== null) {
+          var barH = Math.max(250, Math.min(320, Math.round(W * 0.48)));
+          var barLabel = TYPE_NAMES[trendSel] + '의 2025학년도부터 2027학년도까지 전체 합격생 ' +
+            (isCount ? '인원' : '비율') + ' 막대그래프.';
+          html += '<div class="trend-bar-wrap' + (trendBarAnimate ? ' in' : '') + '">' +
+            '<svg class="trend-svg trend-bar-svg returnable" viewBox="0 0 ' + W + ' ' + barH +
+            '" role="img" aria-label="' + barLabel + '">' +
+            trendBarSvg(W, barH) + '</svg></div>';
+        }
+        trendBarAnimate = false;
+        trendChart.innerHTML = html;
+        trendReadout.innerHTML = trendReadoutHtml();
+      }
+
+      function focusTrendLine(ti) {
+        var el = trendChart.querySelector('[data-ti="' + ti + '"]');
+        if (el) el.focus({ preventScroll: true });
+      }
+      function selectTrend(ti, keepFocus) {
+        var isNew = trendSel !== ti;
+        trendSel = ti;
+        trendBarAnimate = isNew;
+        renderTrend();
+        if (keepFocus) focusTrendLine(ti);
+        /* 아래에 나타난 막대그래프가 화면 밖에 있으면 보이는 만큼만 스크롤한다 */
+        if (isNew) {
+          var wrap = trendChart.querySelector('.trend-bar-wrap');
+          if (wrap) {
+            var r = wrap.getBoundingClientRect();
+            if (r.bottom > window.innerHeight || r.top < 0) {
+              wrap.scrollIntoView({
+                block: 'nearest',
+                behavior: reduceMotion ? 'auto' : 'smooth'
+              });
+            }
+          }
+        }
+      }
+      function clearTrend(keepFocus) {
+        var prev = trendSel;
+        trendSel = null;
+        renderTrend();
+        if (keepFocus && prev !== null) focusTrendLine(prev);
+      }
+
+      trendChart.addEventListener('click', function (e) {
+        var g = e.target.closest ? e.target.closest('[data-ti]') : null;
+        if (g) {
+          /* 옅어진 다른 유형을 눌러도 그 유형으로 바로 바뀐다 */
+          selectTrend(parseInt(g.getAttribute('data-ti'), 10), false);
+          return;
+        }
+        if (trendSel !== null &&
+            !(e.target.closest && e.target.closest('.trend-bar'))) {
+          /* 꺾은선(또는 막대) 그래프의 빈 바탕을 누르면 막대가 사라지고 전체가 다시 보인다 */
+          clearTrend(false);
+        }
+      });
+      trendChart.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        var g = e.target.closest ? e.target.closest('[data-ti]') : null;
+        if (g) {
+          e.preventDefault();
+          selectTrend(parseInt(g.getAttribute('data-ti'), 10), true);
+          return;
+        }
+        if (trendSel !== null &&
+            e.target.classList && e.target.classList.contains('chart-bg')) {
+          e.preventDefault();
+          clearTrend(true);
+        }
+      });
+
+      document.querySelectorAll('.trend-toggle button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          trendMode = btn.getAttribute('data-mode');
+          document.querySelectorAll('.trend-toggle button').forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          renderTrend();
+        });
+      });
+
+      var trendResizeTimer = null;
+      window.addEventListener('resize', function () {
+        if (typeOverlay.hidden) return;
+        clearTimeout(trendResizeTimer);
+        trendResizeTimer = setTimeout(renderTrend, 150);
+      });
+      renderTrend();
+
+      document.querySelectorAll('.type-toggle button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          typeYear = btn.getAttribute('data-year');
+          document.querySelectorAll('.type-toggle button').forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          renderTypes();
+        });
+      });
+
+      function openTypes() {
+        typeOverlay.hidden = false;
+        renderTrend();
+        document.body.classList.add('map-lock');
+        typeOverlay.scrollTop = 0;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { typeOverlay.classList.add('open'); });
+        });
+        typeClose.focus();
+      }
+      function closeTypes() {
+        typeOverlay.classList.remove('open');
+        document.body.classList.remove('map-lock');
+        setTimeout(function () { typeOverlay.hidden = true; }, reduceMotion ? 0 : 280);
+        typeEntry.focus();
+      }
+      typeEntry.addEventListener('click', openTypes);
+      typeClose.addEventListener('click', closeTypes);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !typeOverlay.hidden) closeTypes();
+      });
+      renderTypes();
 
       render();
     </script>
